@@ -142,7 +142,8 @@ RageSoundReader_FileReader::OpenFile(const std::string& filename,
 	error = "";
 
 	bool bKeepTrying = true;
-
+    
+    // this block looks completely useless -vela
 	/* If the extension matches a format, try that first. */
 	if (FileTypes.find(format) != FileTypes.end()) {
 		RageSoundReader_FileReader* NewSample =
@@ -151,9 +152,13 @@ RageSoundReader_FileReader::OpenFile(const std::string& filename,
 			return NewSample;
 		FileTypes.erase(format);
 	}
-
-	for (std::set<std::string>::iterator it = FileTypes.begin();
-		 bKeepTrying && it != FileTypes.end();
+    
+    /* reverse_iterator so that mp3 goes after ogg/opus/wav (alphabetic order)
+     * as mp3 doesn't have a header identifier, like every other file format that has ever existed (fuck mp3), the way etterna tries confirming if it is one, is by trying to decode one frame.
+     * and it's possible for non-mp3 files to have just the right byte combinations in just the right places, to let it succeed. this causes some very funny stuff to happen that you probably don't want -vela
+    */
+	for (std::set<std::string>::reverse_iterator it = FileTypes.rbegin();
+		 bKeepTrying && it != FileTypes.rend();
 		 ++it) {
 		RageSoundReader_FileReader* NewSample =
 		  TryOpenFile(pFile->Copy(), error, *it, bKeepTrying);

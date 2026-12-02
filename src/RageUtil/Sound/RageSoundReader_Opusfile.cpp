@@ -64,7 +64,7 @@ op_ssprintf(int err, const char* fmt, ...)
 			errstr = "Invalid argument";
 			break;
 		case OP_ENOTFORMAT:
-			errstr = "Not Opus data";
+			errstr = "Not Opus or Vorbis data";
 			break;
 		case OP_EBADHEADER:
 			errstr = "Invalid Opus bitstream header";
