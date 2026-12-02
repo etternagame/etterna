@@ -114,23 +114,17 @@ RageSoundReader_Opusfile::Open(RageFileBasic* pFile)
 		}
 	}
 	eof = false;
-    if (op_seekable(opusfile) == 0) Locator::getLogger()->info("Opus stream is unseekable!!!!  :((((");
-    Locator::getLogger()->info("Loaded Opus caqer, pcm_total says {}", op_pcm_total(opusfile, -1));
 	read_offset = static_cast<int>(op_pcm_tell(opusfile));
 
 	// channels = op_channel_count(opusfile);
-    // we're gonna use op_read_float_stereo so i think this could always be 2
-	// channels = 2;
 
 	return OPEN_OK;
 }
 
-// this seems to be in millis?
 int
 RageSoundReader_Opusfile::GetLength() const
 {
 	auto len = static_cast<int>(op_pcm_total(opusfile, -1));
-    Locator::getLogger()->info("somebody called opus getlength, to which op_pcm_total responded with {} samples", len);
 	if (len == OP_EINVAL)
 		RageException::Throw("RageSoundReader_Opusfile::GetLength: "
 							 "op_pcm_total returned OP_EINVAL.");
@@ -145,14 +139,12 @@ RageSoundReader_Opusfile::SetPosition(int iFrame)
 	const auto sample = ogg_int64_t(iFrame);
 
 	auto ret = op_pcm_seek(opusfile, sample);
-    Locator::getLogger()->info("Called Opusfile op_pcm_seek with iFrame = {} and got returned ret = {}, and op_pcm_tell says {}", iFrame, ret, op_pcm_tell(opusfile));
 	if (ret < 0) {
-		/* no EOF equivalent on opus i think? check this later*/
 		if (ret == OP_EINVAL) {
 			eof = true;
 			return 0;
 		}
-		SetError(op_ssprintf(ret, "ogg: SetPosition failed"));
+		SetError(op_ssprintf(ret, "opus: SetPosition failed"));
 		return -1;
 	}
 	read_offset = static_cast<int>(op_pcm_tell(opusfile));
@@ -202,21 +194,6 @@ RageSoundReader_Opusfile::Read(float* buf, int iFrames)
 
 		if (iFramesRead == 0) {
 			int ret = op_read_float_stereo(opusfile, buf, iFrames*2);
-
-            // i think this shouldn't be necessary, but make sure
-			// {
-				// auto vi = ov_info(vf, -1);
-				// ASSERT(vi != NULL);
-
-				// if (static_cast<unsigned>(vi->channels) != channels)
-					// RageException::Throw("File \"%s\" changes channel count "
-										 // "from %i to %i; not supported.",
-										 // filename.c_str(),
-										 // channels,
-										 // static_cast<int>(vi->channels));
-			// }
-            
-            // there was a large block here relating to channel data reordering which i think we don't need
             
 			if (ret == OP_HOLE)
 				continue;
@@ -248,7 +225,7 @@ RageSoundReader_Opusfile::Read(float* buf, int iFrames)
 int
 RageSoundReader_Opusfile::GetSampleRate() const
 {
-	return 48000;
+	return 48000; // always true for opus
 }
 
 int

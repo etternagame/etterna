@@ -29,7 +29,7 @@ class RageSoundReader_Opusfile : public RageSoundReader_FileReader
 	bool FillBuf();
 	std::string filename;
 	int read_offset = 0;
-	unsigned channels = 2;
+	unsigned channels = 2; // since we're using op_read_float_stereo which down- or up-mixes for us, we can always assume channels is 2
 };
 
 #endif
