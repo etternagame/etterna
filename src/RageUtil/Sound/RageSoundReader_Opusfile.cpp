@@ -19,8 +19,7 @@ static int
 OggRageFile_seek_func(void* datasource, opus_int64 offset, int whence)
 {
 	auto* f = reinterpret_cast<RageFileBasic*>(datasource);
-    auto landed = f->Seek(static_cast<int>(offset), whence);
-	return (landed == offset) ? 0 : -1;
+	return (f->Seek(static_cast<int>(offset), whence) < 0) ? -1 : 0;
 }
 
 static opus_int64
@@ -115,6 +114,8 @@ RageSoundReader_Opusfile::Open(RageFileBasic* pFile)
 		}
 	}
 	eof = false;
+    if (op_seekable(opusfile) == 0) Locator::getLogger()->info("Opus stream is unseekable!!!!  :((((");
+    Locator::getLogger()->info("Loaded Opus caqer, pcm_total says {}", op_pcm_total(opusfile, -1));
 	read_offset = static_cast<int>(op_pcm_tell(opusfile));
 
 	// channels = op_channel_count(opusfile);
@@ -128,12 +129,12 @@ RageSoundReader_Opusfile::Open(RageFileBasic* pFile)
 int
 RageSoundReader_Opusfile::GetLength() const
 {
-	auto len = static_cast<int>(op_pcm_total(opusfile, -1)/48);
+	auto len = static_cast<int>(op_pcm_total(opusfile, -1));
+    Locator::getLogger()->info("somebody called opus getlength, to which op_pcm_total responded with {} samples", len);
 	if (len == OP_EINVAL)
 		RageException::Throw("RageSoundReader_Opusfile::GetLength: "
 							 "op_pcm_total returned OP_EINVAL.");
-
-	return len;
+	return len/48;
 }
 
 int
@@ -144,6 +145,7 @@ RageSoundReader_Opusfile::SetPosition(int iFrame)
 	const auto sample = ogg_int64_t(iFrame);
 
 	auto ret = op_pcm_seek(opusfile, sample);
+    Locator::getLogger()->info("Called Opusfile op_pcm_seek with iFrame = {} and got returned ret = {}, and op_pcm_tell says {}", iFrame, ret, op_pcm_tell(opusfile));
 	if (ret < 0) {
 		/* no EOF equivalent on opus i think? check this later*/
 		if (ret == OP_EINVAL) {
