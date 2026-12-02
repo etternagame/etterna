@@ -7,6 +7,7 @@
 #include "RageSoundReader_WAV.h"
 #include "RageSoundReader_MP3.h"
 #include "RageSoundReader_Vorbisfile.h"
+#include "RageSoundReader_Opusfile.h"
 
 #include <set>
 
@@ -37,6 +38,12 @@ RageSoundReader_FileReader::TryOpenFile(RageFileBasic* pFile,
 		if (Sample != nullptr)
 			delete Sample;
 		Sample = new RageSoundReader_Vorbisfile;
+	}
+    
+    if (!CompareNoCase(format, "opus")) {
+		if (Sample != nullptr)
+			delete Sample;
+		Sample = new RageSoundReader_Opusfile;
 	}
 
 	if (!Sample)
