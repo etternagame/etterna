@@ -12,21 +12,22 @@ static int
 OggRageFile_read_func(void* datasource, unsigned char* ptr, int nbytes)
 {
 	auto* f = reinterpret_cast<RageFileBasic*>(datasource);
-	return f->Read(reinterpret_cast<void*>(ptr), static_cast<size_t>(nbytes));
+    return f->Read(reinterpret_cast<void*>(ptr), static_cast<size_t>(nbytes));
 }
 
 static int
 OggRageFile_seek_func(void* datasource, opus_int64 offset, int whence)
 {
 	auto* f = reinterpret_cast<RageFileBasic*>(datasource);
-	return f->Seek(static_cast<int>(offset), whence);
+    auto landed = f->Seek(static_cast<int>(offset), whence);
+	return (landed == offset) ? 0 : -1;
 }
 
 static opus_int64
 OggRageFile_tell_func(void* datasource)
 {
 	auto* f = reinterpret_cast<RageFileBasic*>(datasource);
-	return f->Tell();
+    return f->Tell();
 }
 
 static int
@@ -99,13 +100,11 @@ RageSoundReader_Opusfile::Open(RageFileBasic* pFile)
 	callbacks.seek = OggRageFile_seek_func;
 	callbacks.tell = OggRageFile_tell_func;
 	callbacks.close = OggRageFile_close_func;
-
 	int ret;
-    
-    opusfile = op_test_callbacks(pFile, &callbacks, nullptr, 0, &ret);
+    opusfile = op_open_callbacks(pFile, &callbacks, nullptr, 0, &ret);
     
 	if (ret != 0) {
-		SetError(op_ssprintf(ret, "op_test_callbacks failed"));
+		SetError(op_ssprintf(ret, "op_open_callbacks failed"));
 		op_free(opusfile);
 		opusfile = nullptr;
 		switch (ret) {
@@ -116,18 +115,6 @@ RageSoundReader_Opusfile::Open(RageFileBasic* pFile)
 		}
 	}
 	eof = false;
-    ret = op_test_open(opusfile);
-    if (ret != 0) {
-		SetError(op_ssprintf(ret, "op_test_open failed"));
-		op_free(opusfile);
-		opusfile = nullptr;
-		switch (ret) {
-			case OP_ENOTFORMAT:
-				return OPEN_UNKNOWN_FILE_FORMAT;
-			default:
-				return OPEN_FATAL_ERROR;
-		}
-	}
 	read_offset = static_cast<int>(op_pcm_tell(opusfile));
 
 	// channels = op_channel_count(opusfile);
@@ -212,8 +199,7 @@ RageSoundReader_Opusfile::Read(float* buf, int iFrames)
 		}
 
 		if (iFramesRead == 0) {
-			float** pcm;
-			int ret = op_read_float_stereo(opusfile, buf, iFrames);
+			int ret = op_read_float_stereo(opusfile, buf, iFrames*2);
 
             // i think this shouldn't be necessary, but make sure
 			// {
@@ -236,11 +222,12 @@ RageSoundReader_Opusfile::Read(float* buf, int iFrames)
 				SetError(ssprintf("Read: OP_EBADLINK"));
 				return RageSoundReader::RSRERROR;
 			}
-
 			if (ret == 0) {
 				eof = true;
 				continue;
 			}
+            iFramesRead = ret;
+            
 		}
 
 		read_offset += iFramesRead;
