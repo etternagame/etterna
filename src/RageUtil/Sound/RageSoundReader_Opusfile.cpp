@@ -193,7 +193,7 @@ RageSoundReader_Opusfile::Read(float* buf, int iFrames)
 		}
 
 		if (iFramesRead == 0) {
-			int ret = op_read_float_stereo(opusfile, buf, iFrames*2);
+			int ret = op_read_float_stereo(opusfile, buf, iFrames * channels);
             
 			if (ret == OP_HOLE)
 				continue;

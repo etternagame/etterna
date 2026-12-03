@@ -155,7 +155,7 @@ RageSoundReader_FileReader::OpenFile(const std::string& filename,
     
     /* reverse_iterator so that mp3 goes after ogg/opus/wav (alphabetic order)
      * as mp3 doesn't have a header identifier, like every other file format that has ever existed (fuck mp3), the way etterna tries confirming if it is one, is by trying to decode one frame.
-     * and it's possible for non-mp3 files to have just the right byte combinations in just the right places, to let it succeed. this causes some very funny stuff to happen that you probably don't want -vela
+     * and it's possible for non-mp3 files to have just the right byte combinations in just the right places, to let it succeed. this causes some very funny stuff to happen that you probably don't want
     */
 	for (std::set<std::string>::reverse_iterator it = FileTypes.rbegin();
 		 bKeepTrying && it != FileTypes.rend();
