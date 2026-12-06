@@ -48,6 +48,7 @@ ReceptorArrowRow::SetColumnRenderers(std::vector<NoteColumnRenderer>& renderers)
 			 "Notefield has different number of columns than receptor row.");
 	for (size_t c = 0; c < m_ReceptorArrow.size(); ++c) {
 		m_ReceptorArrow[c]->SetFakeParent(&(renderers[c]));
+		m_OverlayReceptorArrow[c]->SetFakeParent(&(renderers[c]));
 	}
 	m_renderers = &renderers;
 }
