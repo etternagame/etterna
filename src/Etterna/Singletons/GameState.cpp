@@ -34,10 +34,6 @@
 
 #include <algorithm>
 
-#if !(defined(__linux__) && defined(__aarch64__)) && !defined(SUPPORT_DISCORD_SDK)
-#error Something went wrong - Discord Social SDK should be supported on "all" platforms except for Linux arm64
-#endif
-
 #ifdef SUPPORT_DISCORD_SDK
 #define DISCORDPP_IMPLEMENTATION
 #include "discordpp.h"
@@ -795,7 +791,7 @@ GameState::SetCurGame(const Game* pGame)
 	PREFSMAN->SetCurrentGame(sGame);
 }
 
-const float GameState::MUSIC_SECONDS_INVALID = -5000.0f;
+const double GameState::MUSIC_SECONDS_INVALID = -5000.0;
 
 void
 GameState::ResetMusicStatistics()
@@ -820,7 +816,7 @@ GameState::ResetStageStatistics()
 }
 
 void
-GameState::UpdateSongPosition(float fPositionSeconds,
+GameState::UpdateSongPosition(double fPositionSeconds,
 							  const TimingData& timing,
 							  const RageTimer& timestamp)
 {

@@ -33,7 +33,7 @@ local PrefsTable = nil
 -- Gets the name of the current theme using themeInfo
 -- if available and the ThemeManager name otherwise.
 local function GetThemeName()
-	return themeInfo and themeInfo.Name or THEME:GetThemeDisplayName()
+	return ((themeInfo and themeInfo.Name) or (THEMEINFO and THEMEINFO.Name)) or THEME:GetThemeDisplayName()
 end
 
 -- Given a preference name, returns the table it's in. Checks the current
@@ -270,7 +270,7 @@ end
 function RateList()
     local ratelist = {}
     do
-        local startrate = MIN_MUSIC_RATE -- 0.05
+        local startrate = notShit.round(MIN_MUSIC_RATE, 2) -- 0.05
         local upperrate = MAX_MUSIC_RATE -- 3.0
         local increment = 0.05
         while startrate <= upperrate do
