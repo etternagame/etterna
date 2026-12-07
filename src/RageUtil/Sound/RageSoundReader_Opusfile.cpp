@@ -132,7 +132,7 @@ RageSoundReader_Opusfile::GetLength() const
 }
 
 int
-RageSoundReader_Opusfile::SetPosition(int iFrame)
+RageSoundReader_Opusfile::SetPosition(int64_t iFrame)
 {
 	eof = false;
 
@@ -152,18 +152,18 @@ RageSoundReader_Opusfile::SetPosition(int iFrame)
 	return 1;
 }
 
-int
-RageSoundReader_Opusfile::Read(float* buf, int iFrames)
+int64_t
+RageSoundReader_Opusfile::Read(float* buf, int64_t iFrames)
 {
 	auto frames_read = 0;
 
 	while ((iFrames != 0) && !eof) {
 		const int bytes_per_frame = sizeof(float) * channels;
 
-		auto iFramesRead = 0;
+		int64_t iFramesRead = 0;
 
 		{
-			auto curofs = static_cast<int>(op_pcm_tell(opusfile));
+			auto curofs = static_cast<int64_t>(op_pcm_tell(opusfile));
 			if (curofs < read_offset) {
 				/* The timestamps moved backwards.  Ignore it.  This file
 				 * probably won't sync correctly. */
@@ -180,9 +180,9 @@ RageSoundReader_Opusfile::Read(float* buf, int iFrames)
 				 * won't casue desyncs. */
 
 				/* In bytes: */
-				auto iSilentFrames = curofs - read_offset;
+				int64_t iSilentFrames = curofs - read_offset;
 				iSilentFrames =
-				  std::min(iSilentFrames, static_cast<int>(iFrames));
+				  std::min(iSilentFrames, iFrames);
 				auto silence = iSilentFrames * bytes_per_frame;
 				Locator::getLogger()->trace("p {},{}: {} frames of silence needed",
 									  curofs, read_offset, silence);
@@ -228,12 +228,12 @@ RageSoundReader_Opusfile::GetSampleRate() const
 	return 48000; // always true for opus
 }
 
-int
+int64_t
 RageSoundReader_Opusfile::GetNextSourceFrame() const
 {
 	ASSERT(opusfile != NULL);
 
-	auto iFrame = static_cast<int>(op_pcm_tell(opusfile));
+	auto iFrame = static_cast<int64_t>(op_pcm_tell(opusfile));
 	return iFrame;
 }
 
