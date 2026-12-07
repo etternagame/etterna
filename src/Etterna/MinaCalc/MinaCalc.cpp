@@ -216,8 +216,7 @@ Calc::CalcMain(const std::vector<NoteInfo>& NoteInfo,
 
 		// OVERALL OVERHAUL: we don't need the sigmoidal average thingy anymore
 		// but we still need highest check if somehow overall isn't the highest
-		// (temporarily disabling this for debugging purposes)
-		//iteration_skillet_values[Skill_Overall] = max_val(iteration_skillet_values);
+		iteration_skillet_values[Skill_Overall] = max_val(iteration_skillet_values);
 
 		for (auto ssval : iteration_skillet_values) {
 			all_skillset_values[cur_iteration].push_back(ssval);
