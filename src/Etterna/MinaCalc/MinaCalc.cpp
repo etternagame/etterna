@@ -143,9 +143,11 @@ Calc::CalcMain(const std::vector<NoteInfo>& NoteInfo,
 		 * just very high rated but take no stamina */
 		auto highest_stam_adj_ss_value = iteration_skillet_values[highest_base_skillset];
 
-		if (highest_stam_adjusted_skillset == Skill_JackSpeed) {
-			highest_stam_adj_ss_value *= 0.8F;
-		}
+		// we don't really need this if jackspeed's stam is now comparable
+		// to other skillset's stam
+		//if (highest_stam_adjusted_skillset == Skill_JackSpeed) {
+		//	highest_stam_adj_ss_value *= 0.8F;
+		//}
 
 		/* the bigger this number the more stamina has to influence a file
 		 * before it counts in the stam skillset, i.e. something that only
