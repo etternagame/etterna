@@ -69,6 +69,12 @@ add_subdirectory(newogg)
 add_subdirectory(newvorbis)
 target_link_libraries(vorbis ogg)
 
+## Opus
+set(OPUS_HARDENING OFF CACHE BOOL "" FORCE)
+set(OPUS_INSTALL_PKG_CONFIG_MODULE OFF CACHE BOOL "" FORCE)
+add_subdirectory(opus-1.5.2)
+add_subdirectory(opusfile-0.12)
+
 if(WITH_VULKAN)
     add_subdirectory(vk-bootstrap)
     add_subdirectory(VulkanMemoryAllocator)
@@ -93,7 +99,7 @@ list(APPEND EXT_TARGETS
     SQLiteCpp sqlite3
     muFFT
     zlib libmad pcre
-    ogg vorbis glfw
+    ogg vorbis opus opusfile glfw
     fmt)
 
 list(APPEND LUA_TARGETS luajit libluajit minilua buildvm)
