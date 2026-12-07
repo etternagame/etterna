@@ -337,19 +337,23 @@ inline auto
 JackStamAdjust(const float x, Calc& calc, const int hand)
   -> std::vector<std::pair<float, float>>
 {
+	// make it a bit similar to normal StamAdjust now
 	// Jack stamina Model params (see above)
 	static const auto stam_ceil = 1.05234F;
-	static const auto stam_mag = 23.F;
-	static const auto stam_fscale = 750.F;
+	static const auto stam_mag = 243.F;
+	static const auto stam_fscale = 250.F;
 	static const auto stam_prop = 0.49424F;
 	// mod hard floor
 	auto stam_floor = 0.95F;
-	auto mod = 1.F;
+	auto mod = 0.95F;
 
 	auto avs2 = 0.F;
 
+	// track time to rise the floor more correctly(?)
+	auto time2 = 0.F;
+
 	// mod hard cap
-	const auto super_stam_ceil = 1.01F;
+	const auto super_stam_ceil = 1.09F;
 
 	const auto& diff = calc.jack_diff.at(hand);
 	std::vector<std::pair<float, float>> output(diff.size());
@@ -357,11 +361,24 @@ JackStamAdjust(const float x, Calc& calc, const int hand)
 	calc.jack_stam_stuff.at(hand).resize(diff.size());
 
 	for (size_t i = 0; i < diff.size(); i++) {
-		const auto avs1 = avs2;
+		auto avs1 = avs2;
 		avs2 = diff.at(i).second;
-		mod += ((((avs1 + avs2) / 2.F) / (stam_prop * x)) - 1.F) / stam_mag;
+
+		const auto time1 = time2;
+		time2 = diff.at(i).first;
+		auto time_mod = (time2-time1)*2.F;
+
+		for (;time_mod > 1.F; time_mod -= 1.F) {
+			mod += (((avs1 / 2.F) / (stam_prop * x)) - 1.F) / stam_mag;
+			if (mod > 0.95F) {
+				stam_floor += (mod - 0.95F) / stam_fscale;
+			}
+			avs1 = 0.F;
+		}
+
+		mod += ((((avs1 + avs2) / 2.F) / (stam_prop * x)) - 1.F) / stam_mag * time_mod;
 		if (mod > 0.95F) {
-			stam_floor += (mod - 0.95F) / stam_fscale;
+			stam_floor += (mod - 0.95F) / stam_fscale * time_mod;
 		}
 		const auto local_ceil = stam_ceil * stam_floor;
 
