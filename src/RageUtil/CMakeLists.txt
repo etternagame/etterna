@@ -26,6 +26,7 @@ list(APPEND SMDATA_RAGE_MISC_SRC
   "Misc/RageMath.cpp"
   "Misc/RageTypes.cpp"
   "Misc/RageThreads.cpp"
+  "Misc/Tasks/RageThreadPool.cpp"
   "Misc/RageTimer.cpp"
   "Misc/RageUnicode.cpp"
 )
@@ -37,6 +38,8 @@ list(APPEND SMDATA_RAGE_MISC_HPP
   "Misc/RageMath.h"
   "Misc/RageTypes.h"
   "Misc/RageThreads.h"
+  "Misc/Tasks/RageThreadPool.h"
+  "Misc/Tasks/RageChannel.h"
   "Misc/RageTimer.h"
   "Misc/RageUnicode.h"
 )
