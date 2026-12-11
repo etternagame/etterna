@@ -59,14 +59,18 @@ ThrowIfFail(
 }
 
 void
-Fail(const std::source_location location)
+Fail(bool silent, const std::source_location location)
 {
 	const std::string message =
 	  fmt::format("RendererVK failed at {}:{} in function {}",
 				  location.file_name(),
 				  location.line(),
 				  location.function_name());
-	Locator::getLogger()->error("{}", message);
+
+	if (!silent) {
+		Locator::getLogger()->error("{}", message);
+	}
+
 	throw std::runtime_error(message.c_str());
 }
 
@@ -204,8 +208,8 @@ GetShaderReflectionInfo(std::vector<uint32_t> spirvBlob)
 			  (SpvReflectTypeFlagBits::SPV_REFLECT_TYPE_FLAG_REF |
 			   SpvReflectTypeFlagBits::SPV_REFLECT_TYPE_FLAG_STRUCT |
 			   SpvReflectTypeFlagBits::SPV_REFLECT_TYPE_FLAG_EXTERNAL_BLOCK))) {
-			Locator::getLogger()->error(
-			  "Vulkan SPIRV-Reflect: fragmentArgs should be a buffer reference");
+			Locator::getLogger()->error("Vulkan SPIRV-Reflect: fragmentArgs "
+										"should be a buffer reference");
 			Fail();
 		}
 

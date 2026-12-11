@@ -575,7 +575,12 @@ RendererVK::InitSwapchain(uint32_t width,
 	}
 
 	auto swapchain_ret = swapchainBuilder.build();
-	if (!swapchain_ret) {
+	if (!swapchain_ret &&
+		swapchain_ret.error() == vkb::SwapchainError::possum_error) {
+		// the user likely minimized the game
+		// fail and sleep for N milliseconds
+		Fail(true);
+	} else if (!swapchain_ret) {
 		Locator::getLogger()->fatal(
 		  "RendererVK: swapchain creation failed - {}",
 		  GetDetailedErrorString(swapchain_ret));
