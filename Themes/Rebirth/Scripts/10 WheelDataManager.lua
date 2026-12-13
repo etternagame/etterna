@@ -488,6 +488,33 @@ function WHEELDATA.FindTheOnlySearchResult(self)
     return self.AllFilteredSongs[1]
 end
 
+-- obtain all songs loaded in playlists that pass the active filter
+-- if a song has multiple charts in the playlist, the song appears multiple times
+-- (can be improved)
+function WHEELDATA.GetSongsInPlaylistPassingFilter(self, playlist)
+    local songlist = playlist:GetSonglist()
+    if not self:IsFiltered() then
+        local t = {}
+        for ii, chart in ipairs(playlist:GetAllSteps()) do
+            if chart:IsLoaded() then
+                t[#t+1] = songlist[ii]
+            end
+        end
+        return t
+    end
+
+    local t = {}
+    for ii, chart in ipairs(playlist:GetAllSteps()) do
+        if chart:IsLoaded() then
+            local song = songlist[ii]
+            if self:FilterCheck(song) then
+                t[#t+1] = song
+            end
+        end
+    end
+    return t
+end
+
 -- obtain all songs loaded that pass the active filter
 -- requires WHEELDATA.AllSongs to be filled already
 function WHEELDATA.GetAllSongsPassingFilter(self)
@@ -893,14 +920,11 @@ local sortmodeImplementations = {
                     local pname = playlist:GetName()
                     -- dont replace a pack with a playlist. dont merge them either
                     if WHEELDATA.AllFolders[pname] == nil then
-                        local songlist = playlist:GetSonglist()
-                        for ii, chart in ipairs(playlist:GetAllSteps()) do
-                            if chart:IsLoaded() then
-                                local song = songlist[ii]
-                                addSongToFolder(song, pname)
-                                -- it's odd to do this but whatever
-                                WHEELDATA.AllFilteredSongs[#WHEELDATA.AllFilteredSongs + 1] = song
-                            end
+
+                        local playlistsongs = WHEELDATA:GetSongsInPlaylistPassingFilter(playlist)
+                        for _, song in ipairs(playlistsongs) do
+                            addSongToFolder(song, pname)
+                            WHEELDATA.AllFilteredSongs[#WHEELDATA.AllFilteredSongs + 1] = song
                         end
                     end
                 end
