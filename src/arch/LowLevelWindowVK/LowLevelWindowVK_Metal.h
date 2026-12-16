@@ -6,7 +6,6 @@
 #include <objc/objc.h>
 #include <memory>
 
-typedef const struct __CFDictionary* CFDictionaryRef;
 typedef uint32_t CGDirectDisplayID;
 
 class LowLevelWindowVK_Metal : public LowLevelWindowVK
@@ -29,9 +28,12 @@ class LowLevelWindowVK_Metal : public LowLevelWindowVK
 	}
 
 	bool SupportsFullscreenBorderlessWindow() const override { return false; }
+	void* GetLayer() override;
 
   private:
 	std::unique_ptr<ActualVideoModeParams> m_CurrentParams;
+	CGDirectDisplayID m_DisplayID;
+	id m_View;
 };
 
 #endif

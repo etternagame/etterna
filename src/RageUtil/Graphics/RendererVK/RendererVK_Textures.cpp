@@ -7,6 +7,9 @@
 #ifdef __unix__
 #define VK_USE_PLATFORM_XLIB_KHR
 #endif
+#ifdef __APPLE__
+#define VK_USE_PLATFORM_METAL_EXT
+#endif
 
 #include "RendererVK.h"
 
@@ -27,7 +30,6 @@
 #include "sse2neon.h"
 #endif
 #include <RageUtil/Graphics/Display/Display.h>
-
 
 intptr_t
 RendererVK::CreateTexture(RageSurface* img, bool RGBA8)
@@ -316,7 +318,8 @@ RendererVK::CreateScreenshot()
 	ThrowIfFail(m_Device.waitForFences({ fence }, VK_TRUE, Timeout));
 
 	VkImageSubresource subresource{ VK_IMAGE_ASPECT_COLOR_BIT, 0, 0 };
-	VkSubresourceLayout subresourceLayout = (*m_Device).getImageSubresourceLayout(destImageRaw, subresource);
+	VkSubresourceLayout subresourceLayout =
+	  (*m_Device).getImageSubresourceLayout(destImageRaw, subresource);
 
 	uint8_t* data = static_cast<uint8_t*>(destAllocInfo.pMappedData) +
 					subresourceLayout.offset;
@@ -469,10 +472,25 @@ int
 RendererVK::GetMaxTextureCount()
 {
 	if (!m_TextureCount) {
-		m_TextureCount = std::min(
-		  static_cast<size_t>(Texture::MaxTextures),
-		  static_cast<size_t>(m_PhysicalDevice.getProperties()
-								.limits.maxDescriptorSetSampledImages));
+		size_t hardTextureLimit = Texture::MaxTextures;
+		size_t perSetLimit =
+		  m_PhysicalDevice
+			.getProperties2<vk::PhysicalDeviceProperties2,
+							vk::PhysicalDeviceMaintenance3Properties>()
+			.get<vk::PhysicalDeviceMaintenance3Properties>()
+			.maxPerSetDescriptors -
+		  2 /* vertex and index buffer descriptors*/ -
+		  Texture::PossibleSamplerCount;
+		size_t maxSampledImages =
+		  m_PhysicalDevice.getProperties().limits.maxDescriptorSetSampledImages;
+		size_t maxStageSampledImages =
+		  m_PhysicalDevice.getProperties()
+			.limits.maxPerStageDescriptorSampledImages;
+
+		m_TextureCount = std::min({ hardTextureLimit,
+									perSetLimit,
+									maxSampledImages,
+									maxStageSampledImages });
 	}
 
 	return m_TextureCount;

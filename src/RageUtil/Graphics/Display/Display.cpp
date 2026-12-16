@@ -128,10 +128,10 @@ DisplayAdapter::Display::TryVideoMode(const VideoModeParams& p,
 	m_Window->TryVideoMode(p, bNewDeviceOut);
 
 	if (!m_IsInitDone) {
-		m_Renderer->InitializeRenderer(p);
+		m_Renderer->InitializeRenderer(p, m_Window);
 	} else {
 		try {
-			m_Renderer->TryVideoMode(p);
+			m_Renderer->TryVideoMode(p, m_Window);
 		} catch (std::exception e) {
 			return std::string("Display::TryVideoMode() failed: ") + e.what();
 		}

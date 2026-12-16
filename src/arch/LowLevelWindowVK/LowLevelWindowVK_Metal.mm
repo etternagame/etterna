@@ -29,22 +29,20 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SO
 #import <QuartzCore/CAMetalLayer.h>
 #import <Metal/Metal.h>
 #include "Etterna/Globals/GameLoop.h"
+#include <cassert>
 
-@protocol ViewDelegate <NSObject>
-
-- (void)drawableResize:(CGSize)size;
-
-- (void)renderToMetalLayer:(nonnull CAMetalLayer *)metalLayer;
-
-@end
+static const unsigned int g_iStyleMask = NSTitledWindowMask | NSClosableWindowMask |
+					 NSMiniaturizableWindowMask;
 
 @interface View : NSView <CALayerDelegate>
 
-@property (nonatomic, nonnull, readonly) CAMetalLayer *metalLayer;
-@property (nonatomic, nullable) id<ViewDelegate> delegate;
+@property (nonatomic, nonnull, readonly) CAMetalLayer *m_MetalLayer;
+@property (nonatomic, nullable) NSWindow *m_Window;
 
 - (void)initCommon;
-
+- (void) setupWindow;
+- (void) closeWindow;
+- (void) setParams:(NSValue *)params;
 @end
 
 @implementation View
@@ -64,9 +62,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SO
 - (void)initCommon
 {
     self.wantsLayer = YES;
-    self.layerContentsRedrawPolicy = NSViewLayerContentsRedrawDuringViewResize;
-    _metalLayer = (CAMetalLayer*) self.layer;
-
+    _m_MetalLayer = (CAMetalLayer*) self.layer;
     self.layer.delegate = self;
 }
 
@@ -75,37 +71,96 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SO
     return [CAMetalLayer layer];
 }
 
-- (void)viewDidMoveToWindow
-{
-    [super viewDidMoveToWindow];
-
-    // Notify delegate of default drawable size when it can be calculated
-    CGSize defaultDrawableSize = self.bounds.size;
-    defaultDrawableSize.width *= self.layer.contentsScale;
-    defaultDrawableSize.height *= self.layer.contentsScale;
-    [self.delegate drawableResize:defaultDrawableSize];
-}
-
 - (void)windowWillClose:(NSNotification*)notification
 {
 	GameLoop::setUserQuit();
 }
 
+- (void) setupWindow
+{
+	[self initCommon];
+
+	NSRect rect = NSMakeRect( 0, 0, 0, 0 );
+	_m_Window = [[NSWindow alloc] initWithContentRect:rect
+					       styleMask:g_iStyleMask
+						 backing:NSBackingStoreBuffered
+						   defer:NO];
+	
+	[_m_Window setExcludedFromWindowsMenu:YES];
+	[_m_Window setReleasedWhenClosed:NO];
+	[_m_Window setDelegate:static_cast<id<NSWindowDelegate> >(self)];
+	[_m_Window setContentView:self];
+}
+
+- (void) closeWindow
+{
+	[_m_Window setDelegate:nil];
+	[_m_Window close];
+	[_m_Window release];	
+}
+
+- (void) setParams:(NSValue *)params
+{
+	const VideoModeParams &p = *(const VideoModeParams *)[params pointerValue];
+	NSRect contentRect = { { 0, 0 }, { static_cast<CGFloat>(p.width), static_cast<CGFloat>(p.height) } };	
+
+	[_m_Window setContentSize:contentRect.size];
+	[_m_Window setTitle:[NSString stringWithUTF8String:p.sWindowTitle.c_str()]];		
+	[_m_Window center];
+	[_m_Window makeKeyAndOrderFront:nil];
+}
 @end
 
 LowLevelWindowVK_Metal::LowLevelWindowVK_Metal()
 {
+    @autoreleasepool {
+    m_View = [[View alloc] init];
+    [m_View performSelectorOnMainThread:@selector(setupWindow)
+                         withObject:nil waitUntilDone:YES];
+
+	m_CurrentParams = std::make_unique<ActualVideoModeParams>();
+    m_CurrentParams->windowed = true;
+	GameLoop::setGameFocused([NSApp isActive]);
+    }
 }
 
 LowLevelWindowVK_Metal::~LowLevelWindowVK_Metal()
 {
+    @autoreleasepool {
+    [m_View performSelectorOnMainThread:@selector(closeWindow) withObject:nil waitUntilDone:YES];
+	[m_View release];
+    }
 }
 
 std::string
 LowLevelWindowVK_Metal::TryVideoMode(const VideoModeParams& p,
 									 bool& bNewDeviceOut)
 {
+    @autoreleasepool
+    {
+    bNewDeviceOut = false;
+    assert( p.bpp == 16 || p.bpp == 32 );
+
+    NSRect pixels = NSMakeRect(0, 0, p.width, p.height);
+	NSWindow *window = [m_View window];
+    NSSize points = [window convertRectFromBacking:pixels].size;
+
+	*m_CurrentParams = p;
+	m_CurrentParams->width = points.width;
+	m_CurrentParams->height = points.height;
+
+	[m_View performSelectorOnMainThread:@selector(setParams:)
+		withObject:[NSValue valueWithPointer:m_CurrentParams.get()] 
+		waitUntilDone:YES];
+    }
+    
 	return std::string();
+}
+
+void*
+LowLevelWindowVK_Metal::GetLayer()
+{
+	return [m_View m_MetalLayer];
 }
 
 void

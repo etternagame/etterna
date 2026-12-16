@@ -7,6 +7,9 @@
 #ifdef __unix__
 #define VK_USE_PLATFORM_XLIB_KHR
 #endif
+#ifdef __APPLE__
+#define VK_USE_PLATFORM_METAL_EXT
+#endif
 
 #define VMA_IMPLEMENTATION
 #include "RendererVK.h"
@@ -68,9 +71,10 @@ RendererVK::~RendererVK()
 }
 
 void
-RendererVK::InitializeRenderer(const VideoModeParams& p)
+RendererVK::InitializeRenderer(const VideoModeParams& p,
+							   LowLevelWindowVK* window)
 {
-	InitVulkanState();
+	InitVulkanState(window);
 	InitSwapchain(p.width,
 				  p.height,
 				  p.vsync,
@@ -142,7 +146,7 @@ XToString(VulkanFeatureName);
 #pragma endregion
 
 void
-RendererVK::InitVulkanState()
+RendererVK::InitVulkanState(LowLevelWindowVK* window)
 {
 	// init changes all UseIfSupported to Require/Disable after checking if
 	// they are present with vkbootstrap
@@ -166,7 +170,7 @@ RendererVK::InitVulkanState()
 		  m_Instance, instanceResult->debug_messenger);
 	}
 
-	m_Surface = CreateSurfaceKHR(m_Instance);
+	m_Surface = CreateSurfaceKHR(m_Instance, window);
 
 	VkPhysicalDeviceVulkan13Features vk13Features = {
 		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES
@@ -185,12 +189,11 @@ RendererVK::InitVulkanState()
 	vk12Features.scalarBlockLayout = vk::True;
 	vk12Features.descriptorBindingSampledImageUpdateAfterBind = vk::True;
 	vk12Features.descriptorBindingPartiallyBound = vk::True;
-	vk12Features.drawIndirectCount = vk::True;
+	// vk12Features.drawIndirectCount = vk::True;
 	vk12Features.timelineSemaphore = vk::True;
 
 	VkPhysicalDeviceFeatures vkFeatures = {};
 	vkFeatures.samplerAnisotropy = vk::True;
-	vkFeatures.logicOp = vk::True;
 	vkFeatures.shaderInt64 = vk::True;
 	vkFeatures.drawIndirectFirstInstance = vk::True;
 	vkFeatures.multiDrawIndirect = vk::True;
@@ -623,7 +626,6 @@ RendererVK::InitSwapchain(uint32_t width,
 
 		VmaAllocationCreateInfo depthAllocInfo = {};
 		depthAllocInfo.usage = VMA_MEMORY_USAGE_AUTO;
-		depthAllocInfo.flags = VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT;
 
 		VkImage depthImagePtr = VK_NULL_HANDLE;
 		ThrowIfFail(vmaCreateImage(m_Allocator,
@@ -1022,7 +1024,8 @@ RendererVK::ResolutionChanged()
 }
 
 void
-RendererVK::TryVideoMode(const VideoModeParams& params)
+RendererVK::TryVideoMode(const VideoModeParams& params,
+						 LowLevelWindowVK* window)
 {
 	m_Device.waitIdle();
 
@@ -1031,7 +1034,7 @@ RendererVK::TryVideoMode(const VideoModeParams& params)
 		m_Surface = nullptr;
 	}
 
-	m_Surface = CreateSurfaceKHR(m_Instance);
+	m_Surface = CreateSurfaceKHR(m_Instance, window);
 	InitSwapchain(params.width,
 				  params.height,
 				  params.vsync,

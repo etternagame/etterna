@@ -73,7 +73,8 @@ class RendererVK : public DisplayAdapter::Renderer
   public:
 	RendererVK();
 	std::string GetApiDescription() const override;
-	void InitializeRenderer(const VideoModeParams& p) override;
+	void InitializeRenderer(const VideoModeParams& p,
+							LowLevelWindowVK* window) override;
 	bool IsReadyForRender() override;
 	void OnRender(const ActualVideoModeParams* p,
 				  const DisplayAdapter::CommandBatcher& batcher) override;
@@ -96,7 +97,8 @@ class RendererVK : public DisplayAdapter::Renderer
 	  const std::string& vertexShaderPath,
 	  const std::string& fragmentShaderPath) override;
 	void ReloadPipelines() override;
-	void TryVideoMode(const VideoModeParams& params) override;
+	void TryVideoMode(const VideoModeParams& params,
+					  LowLevelWindowVK* window) override;
 	int GetMaxTextureSize() override;
 	~RendererVK() override;
 	void RescaleBatchBuffers(size_t sizeScale) override;
@@ -121,7 +123,7 @@ class RendererVK : public DisplayAdapter::Renderer
 
 	vk::Format m_DepthFormat = {};
 	vk::SampleCountFlagBits m_MsaaSamples = {};
-	void InitVulkanState();
+	void InitVulkanState(LowLevelWindowVK* window);
 	RendererVKFeatureSettings GetFeatureSettings();
 	RendererVKFeatureSettings m_ResolvedSettings;
 
