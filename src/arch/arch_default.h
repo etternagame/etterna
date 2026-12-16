@@ -17,9 +17,13 @@
 #elif defined(__APPLE__)
 #include "LoadingWindow/LoadingWindow_MacOSX.h"
 #include "LowLevelWindow/LowLevelWindow_MacOSX.h"
+#include "LowLevelWindowVK/LowLevelWindowVK_Metal.h"
 #define DEFAULT_INPUT_DRIVER_LIST "HID"
 #define DEFAULT_MOVIE_DRIVER_LIST "FFMpeg,Null"
 #define DEFAULT_SOUND_DRIVER_LIST "AudioUnit,Null"
+#ifndef LOW_LEVEL_WINDOW_VK
+#define LOW_LEVEL_WINDOW_VK LowLevelWindowVK_Metal
+#endif
 
 #elif defined(__unix__)
 #include "LowLevelWindow/LowLevelWindow_X11.h"
