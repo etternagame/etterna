@@ -22,8 +22,8 @@ layout(buffer_reference, scalar, buffer_reference_align = 8) readonly buffer Fra
 };
 
 layout(push_constant) uniform PushConstants {
-    VertexShaderArgs vertexArgs;
-    FragmentShaderArgs fragmentArgs;
+    uint64_t vertexArgs;
+    uint64_t fragmentArgs;
 } __shaderArgs;
 
 layout(location = 0) out vec4 fragmentColor;

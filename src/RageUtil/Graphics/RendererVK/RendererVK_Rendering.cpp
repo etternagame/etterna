@@ -361,8 +361,7 @@ RendererVK::RecordTextureUpdateCommands(vk::raii::CommandBuffer& buffer)
 							  vk::AccessFlagBits2::eDepthStencilAttachmentWrite,
 							  vk::PipelineStageFlagBits2::eNone,
 							  vk::PipelineStageFlagBits2::eAllGraphics,
-							  vk::ImageAspectFlagBits::eDepth |
-								vk::ImageAspectFlagBits::eStencil,
+							  vk::ImageAspectFlagBits::eDepth,
 							  buffer);
 		texture.currentLayout = vk::ImageLayout::eDepthStencilAttachmentOptimal;
 	}

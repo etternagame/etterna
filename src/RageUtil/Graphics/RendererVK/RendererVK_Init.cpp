@@ -394,7 +394,7 @@ RendererVK::InitVulkanState(LowLevelWindowVK* window)
 
 	ThrowIfFail(vmaCreateAllocator(&allocatorInfo, &m_Allocator));
 
-	const std::vector<vk::Format> depthFormats{ vk::Format::eD32SfloatS8Uint,
+	const std::vector<vk::Format> depthFormats{ vk::Format::eD32Sfloat,
 												vk::Format::eD24UnormS8Uint };
 	for (const auto& format : depthFormats) {
 		auto props = m_PhysicalDevice.getFormatProperties2(format);
@@ -641,8 +641,7 @@ RendererVK::InitSwapchain(uint32_t width,
 		depthViewInfo.viewType = vk::ImageViewType::e2D;
 		depthViewInfo.format = m_DepthFormat;
 		vk::ImageSubresourceRange subRange = {};
-		subRange.aspectMask =
-		  vk::ImageAspectFlagBits::eDepth | vk::ImageAspectFlagBits::eStencil;
+		subRange.aspectMask = vk::ImageAspectFlagBits::eDepth;
 		subRange.levelCount = 1;
 		subRange.layerCount = 1;
 		depthViewInfo.subresourceRange = subRange;
