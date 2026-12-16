@@ -255,8 +255,8 @@ LoadShaderFromFile(std::string path,
 	}
 
 	auto shaderBlob = CompileShader("meow", shaderKind, contents, false);
-	GetShaderReflectionInfo(
-	  CompileShader("reflection_meow", shaderKind, contents, true));
+	// GetShaderReflectionInfo(
+	// CompileShader("reflection_meow", shaderKind, contents, true));
 
 	vk::ShaderModuleCreateInfo createInfo = {};
 	createInfo.codeSize = shaderBlob.size() * sizeof(uint32_t);

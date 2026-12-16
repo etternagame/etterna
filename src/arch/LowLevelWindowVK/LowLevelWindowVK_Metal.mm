@@ -99,62 +99,74 @@ static const unsigned int g_iStyleMask = NSTitledWindowMask | NSClosableWindowMa
 	[_m_Window release];	
 }
 
-- (void) setParams:(NSValue *)params
+- (void)setParams:(NSValue *)params
 {
-	const VideoModeParams &p = *(const VideoModeParams *)[params pointerValue];
-	NSRect contentRect = { { 0, 0 }, { static_cast<CGFloat>(p.width), static_cast<CGFloat>(p.height) } };	
+    VideoModeParams *p =
+        (VideoModeParams *)[params pointerValue];
 
-	[_m_Window setContentSize:contentRect.size];
-	[_m_Window setTitle:[NSString stringWithUTF8String:p.sWindowTitle.c_str()]];		
-	[_m_Window center];
-	[_m_Window makeKeyAndOrderFront:nil];
+    NSRect pixels = NSMakeRect(0, 0, p->width, p->height);
+    NSSize points = [_m_Window convertRectFromBacking:pixels].size;
+
+    p->width = points.width;
+    p->height = points.height;
+
+    [_m_Window setContentSize:points];
+    [_m_Window setTitle:[NSString stringWithUTF8String:p->sWindowTitle.c_str()]];
+    [_m_Window center];
+    [_m_Window makeKeyAndOrderFront:nil];
 }
 @end
+
+static void RunOnMainSync(dispatch_block_t block)
+{
+    if ([NSThread isMainThread]) {
+        block();
+    } else {
+        dispatch_sync(dispatch_get_main_queue(), block);
+    }
+}
 
 LowLevelWindowVK_Metal::LowLevelWindowVK_Metal()
 {
     @autoreleasepool {
-    m_View = [[View alloc] init];
-    [m_View performSelectorOnMainThread:@selector(setupWindow)
-                         withObject:nil waitUntilDone:YES];
+        RunOnMainSync(^{
+            m_View = [[View alloc] init];
+            [m_View setupWindow];
 
-	m_CurrentParams = std::make_unique<ActualVideoModeParams>();
-    m_CurrentParams->windowed = true;
-	GameLoop::setGameFocused([NSApp isActive]);
+            m_CurrentParams = std::make_unique<ActualVideoModeParams>();
+            m_CurrentParams->windowed = true;
+
+            GameLoop::setGameFocused([NSApp isActive]);
+        });
     }
 }
 
 LowLevelWindowVK_Metal::~LowLevelWindowVK_Metal()
 {
     @autoreleasepool {
-    [m_View performSelectorOnMainThread:@selector(closeWindow) withObject:nil waitUntilDone:YES];
-	[m_View release];
+        RunOnMainSync(^{
+            [m_View closeWindow];
+            [m_View release];
+        });
     }
 }
 
 std::string
 LowLevelWindowVK_Metal::TryVideoMode(const VideoModeParams& p,
-									 bool& bNewDeviceOut)
+                                     bool& bNewDeviceOut)
 {
-    @autoreleasepool
-    {
-    bNewDeviceOut = false;
-    assert( p.bpp == 16 || p.bpp == 32 );
+    @autoreleasepool {
+        RunOnMainSync(^{
+            bNewDeviceOut = false;
+            assert(p.bpp == 16 || p.bpp == 32);
 
-    NSRect pixels = NSMakeRect(0, 0, p.width, p.height);
-	NSWindow *window = [m_View window];
-    NSSize points = [window convertRectFromBacking:pixels].size;
+            *m_CurrentParams = p;
 
-	*m_CurrentParams = p;
-	m_CurrentParams->width = points.width;
-	m_CurrentParams->height = points.height;
-
-	[m_View performSelectorOnMainThread:@selector(setParams:)
-		withObject:[NSValue valueWithPointer:m_CurrentParams.get()] 
-		waitUntilDone:YES];
+            [m_View setParams:[NSValue valueWithPointer:m_CurrentParams.get()]];
+        });
     }
-    
-	return std::string();
+
+    return std::string();
 }
 
 void*
