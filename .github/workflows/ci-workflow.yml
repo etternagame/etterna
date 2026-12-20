@@ -126,7 +126,7 @@ jobs:
       fail-fast: false
       matrix:
         cfg:
-          - { os: macos-14,     name: "Sonoma", dist: true }
+          - { os: macos-15,     name: "Sonoma", dist: true }
 
     steps:
 
@@ -173,7 +173,7 @@ jobs:
           echo "ETT_MAC_SYS_NAME=M1" >> $GITHUB_ENV
 
       - name: Generate CMake
-        run: mkdir main/build && cd main/build && cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo -DWITH_CRASHPAD=OFF -DWITH_VULKAN=OFF -DBUILD_TESTS=FALSE -DBUILD_EXAMPLES=FALSE -G Ninja ..
+        run: mkdir main/build && cd main/build && cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo -DWITH_CRASHPAD=OFF -DWITH_VULKAN=ON -DBUILD_TESTS=FALSE -DBUILD_EXAMPLES=FALSE -G Ninja ..
 
       - name: Build Project
         run: cd main/build && ninja
@@ -266,6 +266,15 @@ jobs:
           cd main/extern/crashpad
           "$HOME/depot_tools/gclient" sync
           "$HOME/depot_tools/gclient" runhooks
+          
+      - name: Install Vulkan SDK
+        shell: bash
+        run: |
+          . main/.ci/vulkan_setup_env.sh
+          preset_env
+          . main/.ci/vulkan_prebuilt_helpers.sh
+          download_vulkan_installer ${VULKAN_SDK_PLATFORM}
+          unpack_vulkan_installer ${VULKAN_SDK_PLATFORM}
 
       - name: Install homebrew packages
         run: brew install cmake nasm yasm ninja openssl
@@ -281,7 +290,7 @@ jobs:
           echo "ETT_MAC_SYS_NAME=Darwin-x64" >> $GITHUB_ENV
 
       - name: Generate CMake
-        run: mkdir main/build && cd main/build && cmake -DOPENSSL_ROOT_DIR=/usr/local/opt/openssl -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_TESTS=FALSE -DBUILD_EXAMPLES=FALSE -DWITH_VULKAN=OFF -G Ninja ..
+        run: mkdir main/build && cd main/build && cmake -DOPENSSL_ROOT_DIR=/usr/local/opt/openssl -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_TESTS=FALSE -DBUILD_EXAMPLES=FALSE -DWITH_VULKAN=ON -G Ninja ..
 
       - name: Build Project
         run: cd main/build && ninja
@@ -350,7 +359,7 @@ jobs:
           #- { os: macos-13,     name: "Ventura", dist: true} # rendered useless by GHA
           #- { os: macos-12,     name: "Monterey", dist: true} # rendered useless by GHA
           #- { os: macos-11,     name: "Big Sur",  dist: true} # rendered useless by GHA
-          - { os: macos-14,     name: "Sonoma", dist: true}
+          - { os: macos-15-intel,     name: "Sonoma", dist: true}
 
     steps:
 
