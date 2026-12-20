@@ -28,6 +28,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SO
 #import <AppKit/AppKit.h>
 #import <QuartzCore/CAMetalLayer.h>
 #import <Metal/Metal.h>
+#include <CoreGraphics/CoreGraphics.h>
+#import "Etterna/Models/Misc/DisplaySpec.h"
 #include "Etterna/Globals/GameLoop.h"
 #include <cassert>
 #include <mutex>
@@ -43,7 +45,7 @@ static std::mutex g_ResizeMutex;
 @interface View : NSView <CALayerDelegate>
 
 @property (nonatomic, nonnull, readonly) CAMetalLayer *m_MetalLayer;
-@property (nonatomic, nullable) NSWindow *m_Window;
+@property (nonatomic, strong) NSWindow *m_Window;
 
 - (void)initCommon;
 - (void) setupWindow;
@@ -197,9 +199,57 @@ LowLevelWindowVK_Metal::GetLayer()
 	return [m_View m_MetalLayer];
 }
 
+static DisplayMode
+ConvertDisplayMode(CGDisplayModeRef mode)
+{
+    if (!mode) {
+        return DisplayMode{};
+    }
+    return DisplayMode {
+        static_cast<uint32_t>(CGDisplayModeGetPixelWidth(mode)),
+        static_cast<uint32_t>(CGDisplayModeGetPixelHeight(mode)),
+        CGDisplayModeGetRefreshRate(mode)
+    };
+}
+
 void
 LowLevelWindowVK_Metal::GetDisplaySpecs(DisplaySpecs& out) const
 {
+    const CGDirectDisplayID display = CGMainDisplayID();
+    CFArrayRef modes = CGDisplayCopyAllDisplayModes(display, nullptr);
+    const CFIndex count = modes ? CFArrayGetCount(modes) : 0;
+	
+	CGDisplayModeRef currentMode = CGDisplayCopyDisplayMode(display);
+	DisplayMode current = ConvertDisplayMode(currentMode);
+    if(currentMode){
+        CGDisplayModeRelease(currentMode);
+    }
+	
+	std::set<DisplayMode> available;
+	for( CFIndex i = 0; i < count; ++i )
+	{
+		CGDisplayModeRef mode = (CGDisplayModeRef)CFArrayGetValueAtIndex(modes, i);
+
+        const uint32_t flags = CGDisplayModeGetIOFlags(mode);
+        if (!(flags & kDisplayModeSafeFlag)){
+            continue;
+        }
+
+        DisplayMode displayMode = ConvertDisplayMode(mode);
+        if (!displayMode.width || !displayMode.height){
+            continue;
+        }
+
+        available.insert(displayMode);
+	}
+
+    if(modes){
+        CFRelease(modes);
+    }
+
+	RectI bounds( 0, 0, current.width, current.height );
+	DisplaySpec s( "", "Fullscreen", available, current, bounds );
+	out.insert( s );
 }
 
 void
