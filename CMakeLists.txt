@@ -31,7 +31,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)                                   # True if compil
 set(CMAKE_CXX_STANDARD_REQUIRED ON)                             # True to require minimum C++ version to compile
 
 if(WITH_VULKAN)
-    set(CMAKE_OSX_DEPLOYMENT_TARGET 13) # oldest version supporting Metal 3?
+    set(CMAKE_OSX_DEPLOYMENT_TARGET 13.3) # oldest version supporting Metal 3 is 13 or smth
 else()
     if(CMAKE_HOST_SYSTEM_PROCESSOR STREQUAL "arm64")
         set(CMAKE_OSX_DEPLOYMENT_TARGET 10.11)                      # First macOS version supporting M1 chips
