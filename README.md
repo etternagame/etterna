@@ -70,6 +70,12 @@ If you want to contribute to the Etterna client, please read [Building](Docs/Bui
 
 If there is something else you want to work on that we don't have listed here, feel free to join [Etterna Dev Group](https://discord.gg/ZqpUjsJ), our development discord, and let us know what you want to add. The developers and contributors there would be able to give you a hand as to where you could start doing what you want to do.  
 
+## Notes on AI Usage
+
+It is fully prohibited to include Etterna or any parts of it from any past, present, or future version of Etterna (starting from the Stepmania 5.0.12 fork) in an AI related project. An AI related project includes but is not limited to training models on Etterna source code, submitting any contributions to Etterna using AI generated code, AI generated documentation, or AI generated pull requests. AI generated assets of any kind are not allowed within the project. AI usage should be restricted to extremely limited situations such as: personal documentation for understanding the project, minor contextual inserts such as assistive code generation for simple functions or code blocks (not full AI prompt related).
+
+AI usage is a major indicator that features are not well thought out or are near fully unmaintainable for the human that is forced to own the code that you might be trying to submit to this repository. Its use makes you look very lazy and uninvolved with the deeper intent behind any feature change. Everything submitted to this project via Pull Requests or Issues that is AI generated will be rejected without a thorough review. It does not matter if you are implementing a requested feature or fixing a particular bug with an opened issue. This also includes using AI as a translator or summary creator for your PR/issue. We would much prefer to see everything in your own words, as it helps both you and us understand what is going on. If it isn't in our native language, let us deal with interpreting your language.
+
 ## License
 
 Etterna uses the MIT License, as is required since we are derivative of StepMania 5. See [LICENSE](LICENSE) for more details.
