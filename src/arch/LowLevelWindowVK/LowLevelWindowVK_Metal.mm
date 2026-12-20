@@ -30,9 +30,15 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SO
 #import <Metal/Metal.h>
 #include "Etterna/Globals/GameLoop.h"
 #include <cassert>
+#include <mutex>
 
-static const unsigned int g_iStyleMask = NSTitledWindowMask | NSClosableWindowMask |
-					 NSMiniaturizableWindowMask;
+static const unsigned int g_iStyleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable |
+					 NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable;
+static bool g_Resized = false;
+static int g_Width = 0;
+static int g_Height = 0;
+static bool g_Windowed = true;
+static std::mutex g_ResizeMutex;
 
 @interface View : NSView <CALayerDelegate>
 
@@ -57,6 +63,17 @@ static const unsigned int g_iStyleMask = NSTitledWindowMask | NSClosableWindowMa
 - (void) windowDidResignKey:(NSNotification *)aNotification
 {
     GameLoop::setGameFocused(false);
+}
+
+- (void) windowDidResize:(NSNotification *)aNotification
+{
+    id window = [aNotification object];
+	NSSize size = [NSWindow contentRectForFrameRect:[window frame] styleMask:g_iStyleMask].size;
+	
+	std::scoped_lock resizeLock(g_ResizeMutex);
+	g_Resized = true;
+	g_Width = int( size.width );
+	g_Height = int( size.height );
 }
 
 - (void)initCommon
@@ -109,6 +126,11 @@ static const unsigned int g_iStyleMask = NSTitledWindowMask | NSClosableWindowMa
 
     p->width = points.width;
     p->height = points.height;
+
+    if(p->windowed != g_Windowed) {
+        [_m_Window toggleFullScreen:nil]; // guh
+        g_Windowed = !g_Windowed;
+    }
 
     [_m_Window setContentSize:points];
     [_m_Window setTitle:[NSString stringWithUTF8String:p->sWindowTitle.c_str()]];
@@ -183,4 +205,22 @@ LowLevelWindowVK_Metal::GetDisplaySpecs(DisplaySpecs& out) const
 void
 LowLevelWindowVK_Metal::Update()
 {
+    {
+	    std::scoped_lock resizeLock(g_ResizeMutex);
+        if(!g_Resized){
+            return;
+        }
+
+        g_Resized = false;
+        if(m_CurrentParams->width == g_Width && m_CurrentParams->height == g_Height){
+            return;
+        }
+
+        m_CurrentParams->width = g_Width;
+        m_CurrentParams->height = g_Height;
+    }
+
+    if(DISPLAY != nullptr){
+        DISPLAY->ResolutionChanged();
+    }
 }
