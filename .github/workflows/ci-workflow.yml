@@ -384,7 +384,7 @@ jobs:
           "$HOME/depot_tools/gclient" runhooks
 
       - name: Install homebrew packages
-        run: brew install cmake nasm ninja openssl && brew tap etternagame/etterna && brew update && HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
+        run: brew install cmake nasm yasm ninja openssl && brew tap etternagame/etterna && brew update && HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
 
       - name: Update CPack Environment
         if: ${{matrix.cfg.dist}}
