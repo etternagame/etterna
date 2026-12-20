@@ -520,6 +520,7 @@ ActorUtil::InitFileTypeLists()
 	ExtensionToFileType["mp3"] = FT_Sound;
 	ExtensionToFileType["oga"] = FT_Sound;
 	ExtensionToFileType["ogg"] = FT_Sound;
+	ExtensionToFileType["opus"] = FT_Sound;
 	ExtensionToFileType["wav"] = FT_Sound;
 
 	// ffmpeg takes care of loading videos, not sure whether this list should
