@@ -10,8 +10,6 @@ struct Vertex {
     uint color;
     float uv[2];
     uint MatrixIndex;
-	uint TextureIndex;
-	uint SamplerIndex;
 };
 
 layout(std430, set = 0, binding = 0) readonly buffer VertexBuffer {
@@ -21,9 +19,11 @@ layout(std430, set = 0, binding = 0) readonly buffer VertexBuffer {
 struct MatrixState {
     mat4 wvp;
     mat4 texture;
+	uint TextureIndex;
+	uint SamplerIndex;
 };
 
-layout(std430, set = 0, binding = 1) readonly buffer MatrixStateBuffer {
+layout(scalar, set = 0, binding = 1) readonly buffer MatrixStateBuffer {
     MatrixState matrices[];
 };
 
@@ -32,11 +32,11 @@ layout(location = 1) out uint textureIndex;
 layout(location = 2) out uint samplerIndex;
 layout(location = 3) out vec2 vertexUV;
 
-layout(buffer_reference, scalar, buffer_reference_align = 8) readonly buffer VertexShaderArgs {
+layout(buffer_reference, scalar, buffer_reference_align = 4) readonly buffer VertexShaderArgs {
     int coolInt;
 };
 
-layout(buffer_reference, scalar, buffer_reference_align = 8) readonly buffer FragmentShaderArgs {
+layout(buffer_reference, scalar, buffer_reference_align = 4) readonly buffer FragmentShaderArgs {
     float coolFloat;
 };
 
@@ -67,11 +67,10 @@ void main() {
     Vertex currentVertex = vertices[gl_VertexIndex];
     
     vertexColor = unpackColor(currentVertex.color);
-    
-    textureIndex = currentVertex.TextureIndex;
-    samplerIndex = currentVertex.SamplerIndex;
 
     uint matrixIndex = currentVertex.MatrixIndex;
+    textureIndex = matrices[matrixIndex].TextureIndex;
+    samplerIndex = matrices[matrixIndex].SamplerIndex;
     mat4 wvp = matrices[matrixIndex].wvp;
     mat4 tex = matrices[matrixIndex].texture;
     

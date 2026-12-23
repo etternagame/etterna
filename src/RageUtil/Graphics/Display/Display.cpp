@@ -405,6 +405,10 @@ DisplayAdapter::Display::GetCurrentMatrixState()
 	RageMatrixMultiply(&temp, GetViewTop(), GetWorldTop());
 	RageMatrixMultiply(&m.wvp, GetProjectionTop(), &temp);
 
+	m.TextureIndex = (uint32_t)m_RenderState.textureHandle;
+	m.SamplerIndex = (uint8_t)m_RenderState.textureWrapping |
+					 ((uint8_t)m_RenderState.textureFiltering << 1);
+
 	return m;
 }
 

@@ -9,6 +9,8 @@ struct MatrixState
 {
 	RageMatrix wvp;
 	RageMatrix texture;
+	uint32_t TextureIndex;
+	uint32_t SamplerIndex;
 };
 
 }

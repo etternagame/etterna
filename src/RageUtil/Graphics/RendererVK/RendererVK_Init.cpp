@@ -905,7 +905,7 @@ RendererVK::InitBatchBuffers(size_t sizeScale)
 
 		vk::BufferCreateInfo matrixBufferInfo{};
 		matrixBufferInfo.size = sizeof(DisplayAdapter::MatrixState) *
-								DisplayAdapter::MaxVertexCount * sizeScale;
+								DisplayAdapter::MaxVertexCount / 16 * sizeScale;
 		matrixBufferInfo.usage = vk::BufferUsageFlagBits::eStorageBuffer |
 								 vk::BufferUsageFlagBits::eTransferDst;
 		VmaAllocationCreateInfo matrixAllocInfo = {};
