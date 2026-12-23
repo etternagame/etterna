@@ -61,7 +61,8 @@ DisplayAdapter::Display::BeginFrame()
 
 	m_CurrentTextureMode = TextureMode_Add;
 	m_AlphaTestEnabled = false;
-	m_CurrentZBias = 0.0f;
+	m_CurrentZBias.first = SCALE(0.0f, 0.0f, 1.0f, 0.05f, 0.0f);
+	m_CurrentZBias.second = SCALE(0.0f, 0.0f, 1.0f, 1.0f, 0.95f);
 	m_MaterialColors = {};
 	m_MaterialShininess = 0.0f;
 
@@ -401,13 +402,19 @@ DisplayAdapter::Display::GetCurrentMatrixState()
 	m.texture = *GetTextureTop();
 
 	RageMatrix temp = {};
+	RageMatrix proj = {};
 
+	RageMatrixMultiply(&proj, GetCentering(), GetProjectionTop());
 	RageMatrixMultiply(&temp, GetViewTop(), GetWorldTop());
-	RageMatrixMultiply(&m.wvp, GetProjectionTop(), &temp);
+	RageMatrixMultiply(&m.wvp, &proj, &temp);
 
 	m.TextureIndex = (uint32_t)m_RenderState.textureHandle;
 	m.SamplerIndex = (uint8_t)m_RenderState.textureWrapping |
 					 ((uint8_t)m_RenderState.textureFiltering << 1);
+	m.AlphaTestEnabled = m_AlphaTestEnabled;
+	m.MinDepth = m_CurrentZBias.first;
+	m.MaxDepth = m_CurrentZBias.second;
+	m.TextureMode = m_CurrentTextureMode;
 
 	return m;
 }
@@ -454,7 +461,8 @@ DisplayAdapter::Display::SetTextureMode(TextureUnit tu, TextureMode tm)
 void
 DisplayAdapter::Display::SetZBias(float f)
 {
-	m_CurrentZBias = f;
+	m_CurrentZBias.first = SCALE(f, 0.0f, 1.0f, 0.05f, 0.0f);
+	m_CurrentZBias.second = SCALE(f, 0.0f, 1.0f, 1.0f, 0.95f);
 }
 
 void
@@ -463,6 +471,8 @@ DisplayAdapter::Display::SetAlphaTest(bool b)
 	m_AlphaTestEnabled = b;
 }
 
+#pragma region deprecated stuffs
+
 void
 DisplayAdapter::Display::SetMaterial(const RageColor& emissive,
 									 const RageColor& ambient,
@@ -470,11 +480,8 @@ DisplayAdapter::Display::SetMaterial(const RageColor& emissive,
 									 const RageColor& specular,
 									 float shininess)
 {
-	m_MaterialColors = { emissive, ambient, diffuse, specular };
-	m_MaterialShininess = shininess;
+	// deprecated for now :(
 }
-
-#pragma region deprecated stuffs
 
 void
 DisplayAdapter::Display::ClearZBuffer()

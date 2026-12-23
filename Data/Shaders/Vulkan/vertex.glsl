@@ -21,6 +21,10 @@ struct MatrixState {
     mat4 texture;
 	uint TextureIndex;
 	uint SamplerIndex;
+    uint AlphaTestEnabled;
+    float MinDepth;
+    float MaxDepth;
+    uint TextureMode;
 };
 
 layout(scalar, set = 0, binding = 1) readonly buffer MatrixStateBuffer {
@@ -31,6 +35,8 @@ layout(location = 0) out vec4 vertexColor;
 layout(location = 1) out uint textureIndex;
 layout(location = 2) out uint samplerIndex;
 layout(location = 3) out vec2 vertexUV;
+layout(location = 4) out uint alphaTestEnabled;
+layout(location = 5) out uint textureMode;
 
 layout(buffer_reference, scalar, buffer_reference_align = 4) readonly buffer VertexShaderArgs {
     int coolInt;
@@ -68,15 +74,19 @@ void main() {
     
     vertexColor = unpackColor(currentVertex.color);
 
-    uint matrixIndex = currentVertex.MatrixIndex;
-    textureIndex = matrices[matrixIndex].TextureIndex;
-    samplerIndex = matrices[matrixIndex].SamplerIndex;
-    mat4 wvp = matrices[matrixIndex].wvp;
-    mat4 tex = matrices[matrixIndex].texture;
+    MatrixState state = matrices[currentVertex.MatrixIndex];
+
+    textureIndex = state.TextureIndex;
+    samplerIndex = state.SamplerIndex;
+    mat4 wvp = state.wvp;
+    mat4 tex = state.texture;
+    alphaTestEnabled = state.AlphaTestEnabled;
+    textureMode = state.TextureMode;
     
     vec4 pos = wvp * vec4(unpackVec3(currentVertex.pos), 1.0);
-    pos.z = (pos.w - pos.z) * 0.5; // [-1; 1] -> [0; 1] because reasons
-    
+    pos.z = (pos.w - pos.z) * 0.5; // [-1; 1] -> [0; 1] clip space remap because reasons
+    pos.z = state.MinDepth * pos.w + (state.MaxDepth - state.MinDepth) * pos.z; // depth range on point
+
     gl_Position = pos;
 
     vertexUV = unpackVec2(currentVertex.uv);

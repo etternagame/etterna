@@ -10,14 +10,16 @@ layout(set = 1, binding = 3) uniform sampler samplers[];
 
 layout(location = 0) in vec4 vertexColor;
 layout(location = 1) flat in uint textureIndex;
-layout (location = 2) flat in uint samplerIndex;
+layout(location = 2) flat in uint samplerIndex;
 layout(location = 3) in vec2 vertexUV;
+layout(location = 4) flat in uint alphaTestEnabled;
+layout(location = 5) flat in uint textureMode;
 
-layout(buffer_reference, scalar, buffer_reference_align = 8) readonly buffer VertexShaderArgs {
+layout(buffer_reference, scalar, buffer_reference_align = 4) readonly buffer VertexShaderArgs {
     int coolInt;
 };
 
-layout(buffer_reference, scalar, buffer_reference_align = 8) readonly buffer FragmentShaderArgs {
+layout(buffer_reference, scalar, buffer_reference_align = 4) readonly buffer FragmentShaderArgs {
     float coolFloat;
 };
 
@@ -28,8 +30,20 @@ layout(push_constant) uniform PushConstants {
 
 layout(location = 0) out vec4 fragmentColor;
 
+vec4 applyTextureMode(vec4 vertex, vec4 tex)
+{
+    switch(textureMode){
+        case 1:
+            return vec4(vertex.rgb, vertex.a * tex.a);
+        case 2:
+            return vec4(clamp(vertex.rgb + tex.rgb, 0.0, 1.0), vertex.a * tex.a);
+        default:
+            return vertex * tex;
+    }
+}
+
 void main() {
-    if (vertexColor.a <= 1.0 / 256.0) {
+    if (alphaTestEnabled != 0 && vertexColor.a <= 1.0 / 256.0) {
         discard;
     }
     if(textureIndex == 0){
@@ -38,8 +52,9 @@ void main() {
     }
 
     vec4 textureColor = texture(sampler2D(textures[nonuniformEXT(textureIndex)], samplers[nonuniformEXT(samplerIndex)]), vertexUV);
-    fragmentColor = vertexColor * textureColor;
-    if (fragmentColor.a <= 1.0 / 256.0) {
+    fragmentColor = applyTextureMode(vertexColor, textureColor);
+
+    if (alphaTestEnabled != 0 && fragmentColor.a <= 1.0 / 256.0) {
         discard;
     }
 }

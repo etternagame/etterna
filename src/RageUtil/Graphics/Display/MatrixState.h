@@ -11,6 +11,10 @@ struct MatrixState
 	RageMatrix texture;
 	uint32_t TextureIndex;
 	uint32_t SamplerIndex;
+	uint32_t AlphaTestEnabled;
+	float MinDepth;
+	float MaxDepth;
+	uint32_t TextureMode;
 };
 
 }

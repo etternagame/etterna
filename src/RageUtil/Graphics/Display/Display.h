@@ -133,7 +133,7 @@ class Display : public RageDisplay
 
 	TextureMode m_CurrentTextureMode = TextureMode_Add;
 	bool m_AlphaTestEnabled = false;
-	float m_CurrentZBias = 0.0f;
+	std::pair<float, float> m_CurrentZBias = {};
 	std::array<RageColor, 4> m_MaterialColors;
 	float m_MaterialShininess = 0.0f;
 
