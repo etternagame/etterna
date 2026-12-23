@@ -70,7 +70,9 @@ Fail(bool silent, const std::source_location location)
 				  location.line(),
 				  location.function_name());
 
-	if (!silent) {
+	if (silent) {
+		Locator::getLogger()->trace("{}", message);
+	} else {
 		Locator::getLogger()->error("{}", message);
 	}
 

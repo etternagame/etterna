@@ -478,7 +478,7 @@ DisplayAdapter::Display::ClearZBuffer()
 	// not sure how to implement because this is called quite often... mayhaps
 	// vkCmdClearAttachments? but currently we always clear the depth buffer
 	//
-	// A Smart Possum says:
+	// A Smart Possum (the docs) says:
 	//
 	// It is generally preferable to clear attachments by using the
 	// VK_ATTACHMENT_LOAD_OP_CLEAR load operation at the start of rendering, as
