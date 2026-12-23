@@ -741,7 +741,7 @@ RendererVK::SetBlendMode(BlendMode mode, vk::raii::CommandBuffer& buffer)
 			blendEquation.srcColorBlendFactor = vk::BlendFactor::eSrcAlpha;
 			blendEquation.dstColorBlendFactor =
 			  vk::BlendFactor::eOneMinusSrcAlpha;
-			blendEquation.srcAlphaBlendFactor = vk::BlendFactor::eSrcAlpha;
+			blendEquation.srcAlphaBlendFactor = vk::BlendFactor::eOne;
 			blendEquation.dstAlphaBlendFactor =
 			  vk::BlendFactor::eOneMinusSrcAlpha;
 			break;

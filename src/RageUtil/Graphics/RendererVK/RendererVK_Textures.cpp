@@ -30,6 +30,7 @@
 #include "sse2neon.h"
 #endif
 #include <RageUtil/Graphics/Display/Display.h>
+#include <Etterna/Singletons/PrefsManager.h>
 
 intptr_t
 RendererVK::CreateTexture(RageSurface* img, bool RGBA8)
@@ -530,10 +531,12 @@ RendererVK::InitTextures()
 		  (i & Texture::Filtering) ? vk::Filter::eLinear : vk::Filter::eNearest;
 		samplerInfo.addressModeU = (i & Texture::Wrapping)
 									 ? vk::SamplerAddressMode::eRepeat
-									 : vk::SamplerAddressMode::eClampToBorder;
+									 : vk::SamplerAddressMode::eClampToEdge;
 		samplerInfo.addressModeV = (i & Texture::Wrapping)
 									 ? vk::SamplerAddressMode::eRepeat
-									 : vk::SamplerAddressMode::eClampToBorder;
+									 : vk::SamplerAddressMode::eClampToEdge;
+		samplerInfo.anisotropyEnable =
+		  PREFSMAN->m_bAnisotropicFiltering ? vk::True : vk::False;
 		m_Samplers[i] = vk::raii::Sampler(m_Device, samplerInfo);
 		samplerImageInfo[i].sampler = m_Samplers[i];
 	}

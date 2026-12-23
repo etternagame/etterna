@@ -204,7 +204,7 @@ PipelineCache::CreateGraphicsPipeline(vk::raii::Device& device,
 		colorBlendAttachment.srcColorBlendFactor = vk::BlendFactor::eSrcAlpha;
 		colorBlendAttachment.dstColorBlendFactor =
 		  vk::BlendFactor::eOneMinusSrcAlpha;
-		colorBlendAttachment.srcAlphaBlendFactor = vk::BlendFactor::eSrcAlpha;
+		colorBlendAttachment.srcAlphaBlendFactor = vk::BlendFactor::eOne;
 		colorBlendAttachment.dstAlphaBlendFactor =
 		  vk::BlendFactor::eOneMinusSrcAlpha;
 
