@@ -4,6 +4,9 @@
 #ifdef __unix__
 #define VK_USE_PLATFORM_XLIB_KHR
 #endif
+#ifdef __APPLE__
+#define VK_USE_PLATFORM_METAL_EXT
+#endif
 
 #include "RenderTargetVK.h"
 #include <cassert>

@@ -809,7 +809,7 @@ class Actor : public MessageSubscriber
 	virtual void SetUpdateRate(float /*unused*/) {}
 	virtual auto GetUpdateRate() -> float { return 1.0F; }
 
-	void SetShaders(const std::string& vertexShaderPath,
+	bool SetShaders(const std::string& vertexShaderPath,
 					const std::string& fragmentShaderPath);
 	void ResetShaders() { m_CustomShaders = { 0 }; }
 	bool GetShaderPersistence() const { return m_ShaderPersistence; }

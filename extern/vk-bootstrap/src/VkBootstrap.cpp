@@ -1976,6 +1976,11 @@ Result<Swapchain> SwapchainBuilder::build() const {
     swapchain_create_info.presentMode = present_mode;
     swapchain_create_info.clipped = info.clipped;
     swapchain_create_info.oldSwapchain = info.old_swapchain;
+
+	if (swapchain_create_info.imageExtent.width == 0 || swapchain_create_info.imageExtent.height == 0) {
+        return Result<Swapchain>{ SwapchainError::possum_error, { "swapchain extent was zero" } };
+	}
+
     Swapchain swapchain{};
     PFN_vkCreateSwapchainKHR swapchain_create_proc;
     detail::vulkan_functions().get_device_proc_addr(info.device, swapchain_create_proc, "vkCreateSwapchainKHR");

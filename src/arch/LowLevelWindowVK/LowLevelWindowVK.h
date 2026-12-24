@@ -26,7 +26,8 @@ class LowLevelWindowVK
 	virtual void Update() {}
 
 	virtual const ActualVideoModeParams* GetActualVideoModeParams() const = 0;
-	virtual bool SupportsFullscreenBorderlessWindow() const { return false; };
+	virtual bool SupportsFullscreenBorderlessWindow() const { return false; }
+	virtual void* GetLayer() { return nullptr; }
 };
 
 #endif
