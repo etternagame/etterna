@@ -205,10 +205,7 @@ RendererVK::InitVulkanState(LowLevelWindowVK* window)
 				 .set_required_features_12(vk12Features)
 				 .set_required_features(vkFeatures)
 				 .set_surface(static_cast<vk::SurfaceKHR>(m_Surface));
-#ifdef __APPLE__
-	selector =
-	  selector.add_required_extension(VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME);
-#endif
+
 	VkPhysicalDeviceExtendedDynamicState3FeaturesEXT dynamicState3Features{};
 	dynamicState3Features.sType =
 	  VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_3_FEATURES_EXT;
@@ -688,6 +685,7 @@ RendererVK::InitSwapchain(uint32_t width,
 
 		VmaAllocationCreateInfo allocInfo = {};
 		allocInfo.usage = VMA_MEMORY_USAGE_AUTO;
+		allocInfo.preferredFlags = VK_MEMORY_PROPERTY_LAZILY_ALLOCATED_BIT;
 
 		VkImage depthImagePtr = VK_NULL_HANDLE;
 		ThrowIfFail(vmaCreateImage(m_Allocator,
