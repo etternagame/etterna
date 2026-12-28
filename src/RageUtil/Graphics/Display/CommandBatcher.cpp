@@ -238,6 +238,35 @@ DisplayAdapter::CommandBatcher::InsertSpriteDrawCommand(
 }
 
 void
+DisplayAdapter::CommandBatcher::InsertIndexedDrawCommand(
+  DrawMode drawMode,
+  MatrixState&& matrixState,
+  const std::span<RageSpriteVertex>& vertexData,
+  const std::span<uint32_t>& indexData,
+  const RenderState& renderState)
+{
+	assert(drawMode == DrawMode::Triangles);
+
+	m_MatrixStateBuffer.emplace_back(matrixState);
+
+	const auto previousVertexCount = m_VertexBuffer.size();
+	for (size_t i = 0; i < vertexData.size(); i++) {
+		m_VertexBuffer.push_back(Vertex{
+		  vertexData[i],
+		  (uint32_t)m_MatrixStateBuffer.size() - 1,
+		});
+	}
+
+	const auto prevCount = m_IndexBuffer.size();
+	m_IndexBuffer.resize(prevCount + indexData.size());
+	for (size_t i = 0; i < indexData.size(); i++) {
+		m_IndexBuffer[prevCount + i] = previousVertexCount + indexData[i];
+	}
+
+	HandleDrawCommand(prevCount, m_IndexBuffer.size() - prevCount, renderState);
+}
+
+void
 DisplayAdapter::CommandBatcher::InsertCompiledGeometryDrawCommand(
   MatrixState&& matrixState,
   const RageCompiledGeometry* p,

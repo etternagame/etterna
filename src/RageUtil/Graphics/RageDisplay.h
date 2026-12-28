@@ -10,6 +10,7 @@
 #include <chrono>
 #include <set>
 #include <utility>
+#include <span>
 
 class DisplaySpec;
 using DisplaySpecs = std::set<DisplaySpec>;
@@ -441,6 +442,8 @@ class RageDisplay
 	void DrawFan(const RageSpriteVertex v[], int iNumVerts);
 	void DrawStrip(const RageSpriteVertex v[], int iNumVerts);
 	void DrawTriangles(const RageSpriteVertex v[], int iNumVerts);
+	void DrawIndexedTriangles(const std::span<RageSpriteVertex>& vertices,
+							  const std::span<uint32_t>& indices);
 	void DrawCompiledGeometry(const RageCompiledGeometry* p,
 							  int iMeshIndex,
 							  const std::vector<msMesh>& vMeshes);
@@ -493,6 +496,9 @@ protected:
 								   int iNumVerts) = 0;
 	virtual void DrawTrianglesInternal(const RageSpriteVertex v[],
 									   int iNumVerts) = 0;
+	virtual void DrawIndexedTrianglesInternal(
+	  const std::span<RageSpriteVertex>& vertices,
+	  const std::span<uint32_t>& indices) {}
 	virtual void DrawCompiledGeometryInternal(const RageCompiledGeometry* p,
 											  int iMeshIndex) = 0;
 	virtual void DrawLineStripInternal(const RageSpriteVertex v[],

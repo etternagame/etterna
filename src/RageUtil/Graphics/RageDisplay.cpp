@@ -1072,6 +1072,21 @@ RageDisplay::DrawTriangles(const RageSpriteVertex v[], int iNumVerts)
 }
 
 void
+RageDisplay::DrawIndexedTriangles(const std::span<RageSpriteVertex>& vertices,
+								  const std::span<uint32_t>& indices)
+{
+	if (vertices.size() == 0 || indices.size() == 0) {
+		return;
+	}
+
+	ASSERT(indices.size() >= 3);
+
+	this->DrawIndexedTrianglesInternal(vertices, indices);
+
+	StatsAddVerts(indices.size());
+}
+
+void
 RageDisplay::DrawCompiledGeometry(const RageCompiledGeometry* p,
 								  int iMeshIndex,
 								  const std::vector<msMesh>& vMeshes)

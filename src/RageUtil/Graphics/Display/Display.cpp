@@ -319,6 +319,18 @@ DisplayAdapter::Display::DrawTrianglesInternal(const RageSpriteVertex v[],
 }
 
 void
+DisplayAdapter::Display::DrawIndexedTrianglesInternal(
+  const std::span<RageSpriteVertex>& vertices,
+  const std::span<uint32_t>& indices)
+{
+	m_Batcher.InsertIndexedDrawCommand(DrawMode::Triangles,
+									   GetCurrentMatrixState(),
+									   vertices,
+									   indices,
+									   m_RenderState);
+}
+
+void
 DisplayAdapter::Display::DrawSymmetricQuadStripInternal(
   const RageSpriteVertex v[],
   int iNumVerts)
