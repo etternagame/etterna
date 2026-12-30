@@ -9,6 +9,7 @@
 #include <fmt/format.h>
 #include <RageUtil/Graphics/RageDisplay.h>
 #include <RageUtil/File/RageFileManager.h>
+#include <RageUtil/Graphics/RageSurface_Load.h>
 
 REGISTER_ACTOR_CLASS(Scene);
 
@@ -120,11 +121,8 @@ Scene::DrawPrimitives()
 
 	DISPLAY->Scale(1, -1, 1);
 	DISPLAY->SetTexture(TextureUnit_1, 0);
-	DISPLAY->SetZWrite(true);
-	DISPLAY->SetZTestMode(ZTEST_WRITE_ON_PASS);
-	DISPLAY->SetCullMode(CULL_BACK);
 
-	for (auto& node : m_Container->DefaultScene->Nodes) {
+	for (auto& node : m_Container->m_DefaultScene->m_Nodes) {
 		DrawNode(node);
 	}
 }
@@ -133,14 +131,39 @@ void
 Scene::DrawNode(SceneParts::Node* node)
 {
 	DISPLAY->PushMatrix();
-	DISPLAY->MultMatrix(node->LocalTransform);
+	DISPLAY->MultMatrix(node->m_LocalTransform);
 
-	if (node->Mesh) {
-		DISPLAY->DrawIndexedTriangles(node->Mesh->Vertices,
-									  node->Mesh->Indices);
+	if (node->m_Mesh) {
+		for (auto& primitive : node->m_Mesh->m_Primitives) {
+			if (primitive.m_Material) {
+				auto material = primitive.m_Material;
+
+				DISPLAY->SetTexture(
+				  TextureUnit_1,
+				  material->m_BaseTexture.m_Texture->m_Image->m_Handle);
+				DISPLAY->SetTextureFiltering(
+				  TextureUnit_1,
+				  material->m_BaseTexture.m_Texture->m_TextureFiltering);
+				DISPLAY->SetTextureWrapping(
+				  TextureUnit_1,
+				  material->m_BaseTexture.m_Texture->m_TextureWrapping);
+				DISPLAY->SetZWrite(true);
+				DISPLAY->SetZTestMode(ZTEST_WRITE_ON_PASS);
+				DISPLAY->SetCullMode(CULL_BACK);
+			}
+
+			DISPLAY->DrawIndexedTriangles(primitive.m_Vertices,
+										  primitive.m_Indices);
+
+			if (primitive.m_Material) {
+				DISPLAY->SetTexture(TextureUnit_1, 0);
+				DISPLAY->SetTextureFiltering(TextureUnit_1, false);
+				DISPLAY->SetTextureWrapping(TextureUnit_1, false);
+			}
+		}
 	}
 
-	for (auto& child : node->Children) {
+	for (auto& child : node->m_Children) {
 		DrawNode(child);
 	}
 
@@ -185,15 +208,15 @@ Scene::LoadContainerFromGltf(cgltf_data* modelData)
 		}
 	}
 
-	m_Container->Vertices.reserve(totalVertices);
-	m_Container->Indices.reserve(totalIndices);
+	m_Container->m_Vertices.reserve(totalVertices);
+	m_Container->m_Indices.reserve(totalIndices);
 
-	m_Container->Meshes.resize(modelData->meshes_count);
+	m_Container->m_Meshes.resize(modelData->meshes_count);
 	for (cgltf_size i = 0; i < modelData->meshes_count; i++) {
 		cgltf_mesh& mesh = modelData->meshes[i];
 
-		size_t vertexBegin = m_Container->Vertices.size();
-		size_t indexBegin = m_Container->Indices.size();
+		size_t vertexBegin = m_Container->m_Vertices.size();
+		size_t indexBegin = m_Container->m_Indices.size();
 
 		for (cgltf_size j = 0; j < mesh.primitives_count; j++) {
 			cgltf_primitive& primitive = mesh.primitives[j];
@@ -229,8 +252,8 @@ Scene::LoadContainerFromGltf(cgltf_data* modelData)
 				continue;
 			}
 
-			uint32_t baseVertex =
-			  static_cast<uint32_t>(m_Container->Vertices.size() - vertexBegin);
+			uint32_t baseVertex = static_cast<uint32_t>(
+			  m_Container->m_Vertices.size() - vertexBegin);
 
 			for (cgltf_size k = 0; k < positionAccessor->count; k++) {
 				RageSpriteVertex vertex = {};
@@ -254,36 +277,37 @@ Scene::LoadContainerFromGltf(cgltf_data* modelData)
 
 				vertex.c = RageColor(1.0f, 1.0f, 1.0f, 1.0f);
 
-				m_Container->Vertices.push_back(vertex);
+				m_Container->m_Vertices.push_back(vertex);
 			}
 
 			cgltf_accessor* indexAccessor = primitive.indices;
 			if (indexAccessor == nullptr) {
 				for (cgltf_size k = 0; k < positionAccessor->count; k++) {
-					m_Container->Indices.push_back(baseVertex + k);
+					m_Container->m_Indices.push_back(baseVertex + k);
 				}
 			} else {
 				cgltf_size indexCount = indexAccessor->count;
 				for (cgltf_size k = 0; k < indexCount; k++) {
 					cgltf_size index =
 					  cgltf_accessor_read_index(indexAccessor, k);
-					m_Container->Indices.push_back(baseVertex + index);
+					m_Container->m_Indices.push_back(baseVertex + index);
 				}
 			}
-		}
 
-		m_Container->Meshes[i].Vertices = std::span<RageSpriteVertex>(
-		  m_Container->Vertices.data() + vertexBegin,
-		  m_Container->Vertices.size() - vertexBegin);
-		m_Container->Meshes[i].Indices =
-		  std::span<uint32_t>(m_Container->Indices.data() + indexBegin,
-							  m_Container->Indices.size() - indexBegin);
+			m_Container->m_Meshes[i].m_Primitives.emplace_back(
+			  std::span<RageSpriteVertex>(
+				m_Container->m_Vertices.data() + vertexBegin,
+				m_Container->m_Vertices.size() - vertexBegin),
+			  std::span<uint32_t>(m_Container->m_Indices.data() + indexBegin,
+								  m_Container->m_Indices.size() - indexBegin),
+			  nullptr);
+		}
 	}
 
-	m_Container->Cameras.resize(modelData->cameras_count);
+	m_Container->m_Cameras.resize(modelData->cameras_count);
 	for (cgltf_size i = 0; i < modelData->cameras_count; i++) {
 		cgltf_camera& gltfCamera = modelData->cameras[i];
-		auto& camera = m_Container->Cameras[i];
+		auto& camera = m_Container->m_Cameras[i];
 
 		switch (gltfCamera.type) {
 			case cgltf_camera_type_orthographic: {
@@ -295,7 +319,7 @@ Scene::LoadContainerFromGltf(cgltf_data* modelData)
 				cam.zFar = data.zfar;
 				cam.zNear = data.znear;
 
-				camera.Data = cam;
+				camera.m_Data = cam;
 				break;
 			}
 			case cgltf_camera_type_perspective: {
@@ -310,7 +334,7 @@ Scene::LoadContainerFromGltf(cgltf_data* modelData)
 				  data.has_zfar ? std::make_optional(data.zfar) : std::nullopt;
 				cam.zNear = data.znear;
 
-				camera.Data = cam;
+				camera.m_Data = cam;
 				break;
 			}
 			default:
@@ -318,43 +342,135 @@ Scene::LoadContainerFromGltf(cgltf_data* modelData)
 		}
 	}
 
-	m_Container->Nodes.resize(modelData->nodes_count);
+	m_Container->m_Nodes.resize(modelData->nodes_count);
 	for (cgltf_size i = 0; i < modelData->nodes_count; i++) {
 		cgltf_node& gltfNode = modelData->nodes[i];
-		auto& node = m_Container->Nodes[i];
+		auto& node = m_Container->m_Nodes[i];
 
 		for (cgltf_size j = 0; j < gltfNode.children_count; j++) {
-			node.Children.push_back(
-			  &m_Container->Nodes[gltfNode.children[j] - modelData->nodes]);
+			node.m_Children.push_back(
+			  &m_Container
+				 ->m_Nodes[cgltf_node_index(modelData, gltfNode.children[j])]);
 		}
 
 		cgltf_float transform[16] = {};
 		cgltf_node_transform_local(&gltfNode, transform);
-		node.LocalTransform = transform;
+		node.m_LocalTransform = transform;
 
 		if (gltfNode.mesh != nullptr) {
-			node.Mesh = &m_Container->Meshes[gltfNode.mesh - modelData->meshes];
+			node.m_Mesh =
+			  &m_Container
+				 ->m_Meshes[cgltf_mesh_index(modelData, gltfNode.mesh)];
 		}
 		if (gltfNode.camera != nullptr) {
-			node.Camera =
-			  &m_Container->Cameras[gltfNode.camera - modelData->cameras];
+			node.m_Camera =
+			  &m_Container
+				 ->m_Cameras[cgltf_camera_index(modelData, gltfNode.camera)];
 		}
 	}
 
-	m_Container->Scenes.resize(modelData->scenes_count);
+	m_Container->m_Scenes.resize(modelData->scenes_count);
 	for (cgltf_size i = 0; i < modelData->scenes_count; i++) {
 		cgltf_scene& gltfScene = modelData->scenes[i];
-		auto& scene = m_Container->Scenes[i];
+		auto& scene = m_Container->m_Scenes[i];
 
 		for (cgltf_size j = 0; j < gltfScene.nodes_count; j++) {
-			scene.Nodes.push_back(
-			  &m_Container->Nodes[gltfScene.nodes[j] - modelData->nodes]);
+			scene.m_Nodes.push_back(
+			  &m_Container
+				 ->m_Nodes[cgltf_node_index(modelData, gltfScene.nodes[j])]);
 		}
 	}
 
 	size_t defaultSceneIndex =
-	  modelData->scene == nullptr ? 0 : (modelData->scene - modelData->scenes);
-	m_Container->DefaultScene = &m_Container->Scenes[defaultSceneIndex];
+	  modelData->scene == nullptr
+		? 0
+		: cgltf_scene_index(modelData, modelData->scene);
+
+	m_Container->m_DefaultScene = &m_Container->m_Scenes[defaultSceneIndex];
+
+	m_Container->m_Images.resize(modelData->images_count);
+	for (cgltf_size i = 0; i < modelData->images_count; i++) {
+		cgltf_image& gltfImage = modelData->images[i];
+		auto& image = m_Container->m_Images[i];
+
+		std::string buffer(cgltf_buffer_view_data(gltfImage.buffer_view),
+						   cgltf_buffer_view_data(gltfImage.buffer_view) +
+							 gltfImage.buffer_view->size);
+		std::string error;
+		RageSurface* loadedSurface = RageSurfaceUtils::LoadBytes(buffer, error);
+		if (loadedSurface == nullptr || !error.empty()) {
+			throw std::runtime_error(error);
+		}
+
+		image.m_Handle =
+		  DISPLAY->CreateTexture(RagePixelFormat_RGBA8, loadedSurface, false);
+	}
+
+	m_Container->m_Textures.resize(modelData->textures_count);
+	for (cgltf_size i = 0; i < modelData->textures_count; i++) {
+		cgltf_texture& gltfTexture = modelData->textures[i];
+		auto& texture = m_Container->m_Textures[i];
+
+		texture.m_Image =
+		  &m_Container
+			 ->m_Images[cgltf_image_index(modelData, gltfTexture.image)];
+
+		// nasty
+		texture.m_TextureFiltering =
+		  gltfTexture.sampler->mag_filter == cgltf_filter_type_nearest ||
+		  gltfTexture.sampler->mag_filter ==
+			cgltf_filter_type_nearest_mipmap_linear ||
+		  gltfTexture.sampler->mag_filter ==
+			cgltf_filter_type_nearest_mipmap_nearest;
+		texture.m_TextureWrapping =
+		  gltfTexture.sampler->wrap_s != cgltf_wrap_mode_clamp_to_edge ||
+		  gltfTexture.sampler->wrap_t != cgltf_wrap_mode_clamp_to_edge;
+	}
+
+	m_Container->m_Materials.resize(modelData->materials_count);
+	for (cgltf_size i = 0; i < modelData->materials_count; i++) {
+		cgltf_material& gltfMaterial = modelData->materials[i];
+		auto& material = m_Container->m_Materials[i];
+
+		if (!gltfMaterial.has_pbr_metallic_roughness) {
+			continue;
+		}
+
+		auto& gltfView = gltfMaterial.pbr_metallic_roughness.base_color_texture;
+		material.m_BaseTexture.m_Texture =
+		  &m_Container
+			 ->m_Textures[cgltf_texture_index(modelData, gltfView.texture)];
+		material.m_BaseTexture.m_Scale = gltfView.scale;
+		material.m_BaseTexture.m_TexCoord = gltfView.texcoord;
+		if (gltfView.has_transform) {
+			SceneParts::TextureTransform transform{};
+			transform.m_Offset = gltfView.transform.offset;
+			transform.m_Rotation = gltfView.transform.rotation;
+			transform.m_Scale = gltfView.transform.scale;
+			transform.m_TexCoord =
+			  gltfView.transform.has_texcoord
+				? std::make_optional(gltfView.transform.texcoord)
+				: std::nullopt;
+
+			material.m_BaseTexture.m_Transform = transform;
+		}
+	}
+
+	for (cgltf_size i = 0; i < modelData->meshes_count; i++) {
+		cgltf_mesh& gltfMesh = modelData->meshes[i];
+		auto& mesh = m_Container->m_Meshes[i];
+
+		for (cgltf_size j = 0; j < gltfMesh.primitives_count; j++) {
+			cgltf_primitive& gltfPrimitive = gltfMesh.primitives[j];
+			auto& primitive = mesh.m_Primitives[j];
+
+			if (gltfPrimitive.material != nullptr) {
+				primitive.m_Material =
+				  &m_Container->m_Materials[cgltf_material_index(
+					modelData, gltfPrimitive.material)];
+			}
+		}
+	}
 }
 
 #include "Etterna/Models/Lua/LuaBinding.h"
@@ -366,3 +482,8 @@ class LunaScene : public Luna<Scene>
 };
 
 LUA_REGISTER_DERIVED_CLASS(Scene, Actor)
+
+SceneParts::Image::~Image()
+{
+	DISPLAY->DeleteTexture(m_Handle);
+}

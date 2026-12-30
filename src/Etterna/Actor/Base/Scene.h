@@ -9,23 +9,27 @@
 #include <optional>
 #include <RageUtil/Misc/RageMath.h>
 #include <RageUtil/Misc/RageTypes.h>
+#include <RageUtil/Graphics/RageTexture.h>
 
 // glTF data converted into Etterna specific representation
 // roughly based on glTF 2.0 API Reference Guide and cgltf
+// simpler formats (wavefront obj?) will be a subset of this
 namespace SceneParts {
 struct Scene;
 struct Node;
 struct Camera;
+struct Image;
+
+struct Texture;
+struct TextureTransform;
+struct TextureView;
+struct Material;
+
+struct Primitive;
 struct Mesh;
 
 // TODO: these things
 struct Skin
-{
-};
-struct Material
-{
-};
-struct Texture
 {
 };
 struct Animation
@@ -37,38 +41,45 @@ struct Light
 
 struct Container
 {
-	std::vector<Mesh> Meshes;
-	// std::vector<Material> Materials;
-	// std::vector<Texture> Textures;
+	std::vector<Mesh> m_Meshes;
+	std::vector<Material> m_Materials;
+	std::vector<Texture> m_Textures;
+	std::vector<Image> m_Images;
 	// std::vector<Skin> Skins;
-	std::vector<Camera> Cameras;
+	std::vector<Camera> m_Cameras;
 	// std::vector<Light> Lights;
-	std::vector<Node> Nodes;
-	std::vector<Scene> Scenes;
+	std::vector<Node> m_Nodes;
+	std::vector<Scene> m_Scenes;
 	// std::vector<Animation> Animations;
-	Scene* DefaultScene;
+	Scene* m_DefaultScene;
 
-	std::vector<RageSpriteVertex> Vertices;
-	std::vector<uint32_t> Indices;
+	std::vector<RageSpriteVertex> m_Vertices;
+	std::vector<uint32_t> m_Indices;
 };
 
 struct Scene
 {
-	std::vector<Node*> Nodes;
+	std::vector<Node*> m_Nodes;
 };
 
 struct Node
 {
-	std::vector<Node*> Children;
-	RageMatrix LocalTransform;
-	Mesh* Mesh;
-	Camera* Camera;
+	std::vector<Node*> m_Children;
+	RageMatrix m_LocalTransform;
+	Mesh* m_Mesh;
+	Camera* m_Camera;
 };
 
 struct Mesh
 {
-	std::span<RageSpriteVertex> Vertices;
-	std::span<uint32_t> Indices;
+	std::vector<Primitive> m_Primitives;
+};
+
+struct Primitive
+{
+	std::span<RageSpriteVertex> m_Vertices;
+	std::span<uint32_t> m_Indices;
+	Material* m_Material;
 };
 
 struct Camera
@@ -88,7 +99,43 @@ struct Camera
 		float zNear;
 	};
 
-	std::variant<PerspectiveCamera, OrthographicCamera> Data;
+	std::variant<PerspectiveCamera, OrthographicCamera> m_Data;
+};
+
+struct TextureTransform
+{
+	RageVector2 m_Offset;
+	float m_Rotation;
+	RageVector2 m_Scale;
+	std::optional<int> m_TexCoord;
+};
+
+struct TextureView
+{
+	Texture* m_Texture;
+	int m_TexCoord;
+	float m_Scale;
+	std::optional<TextureTransform> m_Transform;
+};
+
+struct Material
+{
+	// someone should implement PBR... rock-paper-scissors anyone?
+	TextureView m_BaseTexture;
+};
+
+struct Image
+{
+	// not sure if we need anything else here...
+	intptr_t m_Handle;
+	~Image();
+};
+
+struct Texture
+{
+	bool m_TextureWrapping;	 // false - clamp to edge, true - repeat
+	bool m_TextureFiltering; // false - nearest, true - linear
+	Image* m_Image;
 };
 
 }

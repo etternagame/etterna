@@ -84,7 +84,7 @@ void main() {
     textureMode = state.TextureMode;
     
     vec4 pos = wvp * vec4(unpackVec3(currentVertex.pos), 1.0);
-    pos.z = (pos.w - pos.z) * 0.5; // [-1; 1] -> [0; 1] clip space remap because reasons
+    pos.z = (pos.w + pos.z) * 0.5; // [-1; 1] -> [0; 1] clip space remap because reasons
     pos.z = state.MinDepth * pos.w + (state.MaxDepth - state.MinDepth) * pos.z; // depth range on point
 
     gl_Position = pos;

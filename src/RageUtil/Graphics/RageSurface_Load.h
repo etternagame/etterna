@@ -13,6 +13,9 @@ enum OpenResult
 };
 
 RageSurface*
+LoadBytes(const std::string& bytes, std::string& error);
+
+RageSurface*
 LoadBase64(const std::string& base64, std::string& error);
 
 /* If bHeaderOnly is true, the loader is only required to return a surface
