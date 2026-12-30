@@ -130,6 +130,9 @@ class RageDisplay_Legacy : public RageDisplay
 	void DrawStripInternal(const RageSpriteVertex v[], int iNumVerts) override;
 	void DrawTrianglesInternal(const RageSpriteVertex v[],
 							   int iNumVerts) override;
+	void DrawIndexedTrianglesInternal(
+	  const std::span<RageSpriteVertex>& vertices,
+	  const std::span<uint32_t>& indices) override;
 	void DrawCompiledGeometryInternal(const RageCompiledGeometry* p,
 									  int iMeshIndex) override;
 	void DrawLineStripInternal(const RageSpriteVertex v[],

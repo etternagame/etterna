@@ -498,7 +498,7 @@ protected:
 									   int iNumVerts) = 0;
 	virtual void DrawIndexedTrianglesInternal(
 	  const std::span<RageSpriteVertex>& vertices,
-	  const std::span<uint32_t>& indices) {}
+	  const std::span<uint32_t>& indices) = 0;
 	virtual void DrawCompiledGeometryInternal(const RageCompiledGeometry* p,
 											  int iMeshIndex) = 0;
 	virtual void DrawLineStripInternal(const RageSpriteVertex v[],

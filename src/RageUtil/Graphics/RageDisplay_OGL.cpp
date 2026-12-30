@@ -1634,6 +1634,19 @@ RageDisplay_Legacy::DrawTrianglesInternal(const RageSpriteVertex v[],
 }
 
 void
+RageDisplay_Legacy::DrawIndexedTrianglesInternal(
+  const std::span<RageSpriteVertex>& vertices,
+  const std::span<uint32_t>& indices)
+{
+	TurnOffHardwareVBO();
+	SendCurrentMatrices();
+
+	ASSERT(glDrawRangeElements != NULL);
+	SetupVertices(vertices.data(), vertices.size());
+	glDrawElements(GL_TRIANGLES, indices.size(), GL_UNSIGNED_INT, indices.data());
+}
+
+void
 RageDisplay_Legacy::DrawCompiledGeometryInternal(const RageCompiledGeometry* p,
 												 int iMeshIndex)
 {
