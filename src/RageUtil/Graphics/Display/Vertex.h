@@ -10,8 +10,6 @@ struct Vertex
 {
 	RageSpriteVertex VertexData;
 	uint32_t MatrixIndex;
-	uint32_t TextureIndex;
-	uint32_t SamplerIndex;
 };
 }
 

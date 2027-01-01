@@ -815,12 +815,10 @@ CreateDisplay()
 #endif
 			}
 #if defined(WITH_VULKAN)
-#if !defined(__APPLE__)
 			else if (CompareNoCase(sRenderer, "vulkan") == 0) {
 				pRet =
 				  new DisplayAdapter::Display(std::make_unique<RendererVK>());
 			}
-#endif
 #endif
 			else if (CompareNoCase(sRenderer, "null") == 0) {
 				return new RageDisplay_Null;

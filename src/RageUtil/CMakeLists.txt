@@ -26,6 +26,7 @@ list(APPEND SMDATA_RAGE_MISC_SRC
   "Misc/RageMath.cpp"
   "Misc/RageTypes.cpp"
   "Misc/RageThreads.cpp"
+  "Misc/Tasks/RageThreadPool.cpp"
   "Misc/RageTimer.cpp"
   "Misc/RageUnicode.cpp"
 )
@@ -37,6 +38,8 @@ list(APPEND SMDATA_RAGE_MISC_HPP
   "Misc/RageMath.h"
   "Misc/RageTypes.h"
   "Misc/RageThreads.h"
+  "Misc/Tasks/RageThreadPool.h"
+  "Misc/Tasks/RageChannel.h"
   "Misc/RageTimer.h"
   "Misc/RageUnicode.h"
 )
@@ -71,7 +74,10 @@ if(WITH_VULKAN)
     "Graphics/Display/CommandBatcher.cpp"
     "Graphics/Display/CompiledGeometry.cpp"
     "Graphics/Display/Display.cpp"
-    "Graphics/RendererVK/RendererVK.cpp"
+    "Graphics/RendererVK/RendererVK_Init.cpp"
+    "Graphics/RendererVK/RendererVK_Textures.cpp"
+    "Graphics/RendererVK/RendererVK_Rendering.cpp"
+    "Graphics/RendererVK/RendererVK_Utils.cpp"
     "Graphics/RendererVK/VkUtils.cpp"
     "Graphics/RendererVK/PersistentBuffer.cpp"
     "Graphics/RendererVK/RenderTargetVK.cpp"

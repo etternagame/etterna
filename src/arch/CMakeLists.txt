@@ -101,6 +101,8 @@ if(WIN32)
 elseif(APPLE)
   list(APPEND SMDATA_ARCH_LOWLEVEL_SRC "LowLevelWindow/LowLevelWindow_MacOSX.mm")
   list(APPEND SMDATA_ARCH_LOWLEVEL_HPP "LowLevelWindow/LowLevelWindow_MacOSX.h")
+  list(APPEND SMDATA_ARCH_LOWLEVEL_SRC "LowLevelWindowVK/LowLevelWindowVK_Metal.mm")
+  list(APPEND SMDATA_ARCH_LOWLEVEL_HPP "LowLevelWindowVK/LowLevelWindowVK_Metal.h")
   
 else() # Unix
     list(APPEND SMDATA_ARCH_LOWLEVEL_SRC "LowLevelWindow/LowLevelWindow_X11.cpp")

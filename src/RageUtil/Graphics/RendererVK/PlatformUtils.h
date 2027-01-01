@@ -3,9 +3,10 @@
 
 #include <vulkan/vulkan_raii.hpp>
 #include <VkBootstrap.h>
+#include "arch/LowLevelWindowVK/LowLevelWindowVK.h"
 
 vk::raii::SurfaceKHR
-CreateSurfaceKHR(const vk::raii::Instance& instance);
+CreateSurfaceKHR(const vk::raii::Instance& instance, LowLevelWindowVK* window);
 
 vkb::Result<vkb::Instance>
 CreateInstance(PFN_vkDebugUtilsMessengerCallbackEXT debugCallback);

@@ -44,6 +44,7 @@ set(RAPIDJSON_BUILD_EXAMPLES OFF)
 add_subdirectory(rapidjson)
 add_subdirectory(stb)
 add_subdirectory(miniz)
+add_subdirectory(cgltf)
 
 string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" _proc)
 if(_proc MATCHES "^(arm64|aarch64)$")
@@ -73,6 +74,10 @@ target_link_libraries(vorbis ogg)
 if(WITH_VULKAN)
     add_subdirectory(vk-bootstrap)
     add_subdirectory(VulkanMemoryAllocator)
+
+    set(SPIRV_REFLECT_EXECUTABLE OFF)
+    set(SPIRV_REFLECT_STATIC_LIB ON)
+    add_subdirectory(SPIRV-Reflect)
     list(APPEND EXT_TARGETS vk-bootstrap VulkanMemoryAllocator)
 endif()
 
@@ -95,7 +100,7 @@ list(APPEND EXT_TARGETS
     muFFT
     zlib libmad pcre
     ogg vorbis glfw
-    fmt)
+    fmt cgltf)
 
 list(APPEND LUA_TARGETS luajit libluajit minilua buildvm)
 

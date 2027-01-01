@@ -94,6 +94,9 @@ class RageDisplay_D3D : public RageDisplay
 	void DrawStripInternal(const RageSpriteVertex v[], int iNumVerts) override;
 	void DrawTrianglesInternal(const RageSpriteVertex v[],
 							   int iNumVerts) override;
+	void DrawIndexedTrianglesInternal(
+	  const std::span<RageSpriteVertex>& vertices,
+	  const std::span<uint32_t>& indices) override;
 	void DrawSymmetricQuadStripInternal(const RageSpriteVertex v[],
 										int iNumVerts) override;
 	void DrawCompiledGeometryInternal(const RageCompiledGeometry* p,

@@ -28,6 +28,12 @@ class CommandBatcher
 								 const RageSpriteVertex* vertexData,
 								 int vertexCount,
 								 const RenderState& renderState);
+	void InsertIndexedDrawCommand(
+	  DrawMode drawMode,
+	  MatrixState&& matrixState,
+	  const std::span<RageSpriteVertex>& vertexData,
+	  const std::span<uint32_t>& indexData,
+	  const RenderState& renderState);
 	void InsertCompiledGeometryDrawCommand(MatrixState&& matrixState,
 										   const RageCompiledGeometry* p,
 										   int iMeshIndex,

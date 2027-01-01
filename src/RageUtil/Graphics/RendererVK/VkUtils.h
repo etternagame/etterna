@@ -21,7 +21,7 @@ ThrowIfFail(
   const std::source_location location = std::source_location::current());
 
 void
-Fail(const std::source_location location = std::source_location::current());
+Fail(bool silent = false, const std::source_location location = std::source_location::current());
 
 vk::raii::ShaderModule
 LoadShaderFromFile(std::string path,

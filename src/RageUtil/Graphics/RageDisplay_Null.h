@@ -110,6 +110,11 @@ class RageDisplay_Null : public RageDisplay
 							   int /* iNumVerts */) override
 	{
 	}
+	void DrawIndexedTrianglesInternal(
+	  const std::span<RageSpriteVertex>& vertices,
+	  const std::span<uint32_t>& indices) override
+	{
+	}
 	void DrawCompiledGeometryInternal(const RageCompiledGeometry* p,
 									  int /* iMeshIndex */) override
 	{

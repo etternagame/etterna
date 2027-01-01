@@ -1679,12 +1679,20 @@ Actor::HandleMessage(const Message& msg)
 	PlayCommandNoRecurse(msg);
 }
 
-void
+bool
 Actor::SetShaders(const std::string& vertexShaderPath,
 				  const std::string& fragmentShaderPath)
 {
-	m_CustomShaders =
-	  DISPLAY->CreateGraphicsPipeline(vertexShaderPath, fragmentShaderPath);
+	try {
+		m_CustomShaders =
+		  DISPLAY->CreateGraphicsPipeline(vertexShaderPath, fragmentShaderPath);
+	}
+	catch (std::exception e) {
+		Locator::getLogger()->error("Actor::SetShaders failed: {}", e.what());
+		return false;
+	}
+
+	return true;
 }
 
 void
@@ -2769,8 +2777,10 @@ class LunaActor : public Luna<Actor>
 	}
 	static int SetShaders(T* p, lua_State* L)
 	{
-		p->SetShaders(SArg(1), SArg(2));
-		COMMON_RETURN_SELF;
+		bool result = p->SetShaders(SArg(1), SArg(2));
+		lua_pushboolean(L, result);
+
+		return 1;
 	}
 	static int ResetShaders(T* p, lua_State* L)
 	{

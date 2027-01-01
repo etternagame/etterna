@@ -75,12 +75,11 @@ TryOpenFile(const std::string& sPath,
 }
 
 RageSurfaceUtils::OpenResult
-TryLoadBase64(const std::string& base64, std::string& error, RageSurface*& ret)
+TryLoadBytes(const std::string& bytes, std::string& error, RageSurface*& ret)
 {
-	auto decoded = base64_decode(base64);
 	int x, y, n;
 	const auto doot = stbi_load_from_memory(
-	  (unsigned char*)decoded.data(), decoded.length(), &x, &y, &n, 4);
+	  (unsigned char*)bytes.data(), bytes.length(), &x, &y, &n, 4);
 	if (doot == nullptr) {
 		error = stbi_failure_reason();
 		return RageSurfaceUtils::OPEN_FATAL_ERROR;
@@ -107,10 +106,26 @@ TryLoadBase64(const std::string& base64, std::string& error, RageSurface*& ret)
 }
 
 RageSurface*
+RageSurfaceUtils::LoadBytes(const std::string& bytes, std::string& error)
+{
+	RageSurface* ret = nullptr;
+	RageSurfaceUtils::OpenResult result = TryLoadBytes(bytes, error, ret);
+
+	if (result == RageSurfaceUtils::OPEN_OK) {
+		ASSERT(ret != nullptr);
+		return ret;
+	}
+
+	Locator::getLogger()->error("RageSurface LoadBytes: failed: {}", error);
+	return nullptr;
+}
+
+RageSurface*
 RageSurfaceUtils::LoadBase64(const std::string& base64, std::string& error)
 {
 	RageSurface* ret = nullptr;
-	RageSurfaceUtils::OpenResult result = TryLoadBase64(base64, error, ret);
+	auto bytes = base64_decode(base64);
+	RageSurfaceUtils::OpenResult result = TryLoadBytes(bytes, error, ret);
 
 	if (result == RageSurfaceUtils::OPEN_OK) {
 		ASSERT(ret != nullptr);

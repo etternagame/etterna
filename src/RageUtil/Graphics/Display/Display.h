@@ -7,6 +7,7 @@
 #include "Renderer.h"
 #include "RenderState.h"
 #include <functional>
+#include <array>
 #include "arch/LowLevelWindowVK/LowLevelWindowVK.h"
 
 namespace DisplayAdapter {
@@ -112,6 +113,9 @@ class Display : public RageDisplay
 	void DrawStripInternal(const RageSpriteVertex v[], int iNumVerts) override;
 	void DrawTrianglesInternal(const RageSpriteVertex v[],
 							   int iNumVerts) override;
+	void DrawIndexedTrianglesInternal(
+	  const std::span<RageSpriteVertex>& vertices,
+	  const std::span<uint32_t>& indices) override;
 	void DrawSymmetricQuadStripInternal(const RageSpriteVertex v[],
 										int iNumVerts) override;
 	void DrawCompiledGeometryInternal(const RageCompiledGeometry* p,
@@ -129,6 +133,12 @@ class Display : public RageDisplay
 	RenderState m_RenderState;
 	intptr_t m_CurrentRenderTarget = 0;
 	size_t CurrentBufferScale = 1;
+
+	TextureMode m_CurrentTextureMode = TextureMode_Add;
+	bool m_AlphaTestEnabled = false;
+	std::pair<float, float> m_CurrentZBias = {};
+	std::array<RageColor, 4> m_MaterialColors;
+	float m_MaterialShininess = 0.0f;
 
 	LowLevelWindowVK* m_Window = nullptr;
 };

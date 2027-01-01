@@ -1349,6 +1349,27 @@ RageDisplay_D3D::DrawTrianglesInternal(const RageSpriteVertex v[],
 }
 
 void
+RageDisplay_D3D::DrawIndexedTrianglesInternal(
+  const std::span<RageSpriteVertex>& vertices,
+  const std::span<uint32_t>& indices)
+{
+	if (g_lastFVF != D3DFVF_RageSpriteVertex) {
+		g_lastFVF = D3DFVF_RageSpriteVertex;
+		g_pd3dDevice->SetFVF(D3DFVF_RageSpriteVertex);
+	}
+
+	SendCurrentMatrices();
+	g_pd3dDevice->DrawIndexedPrimitiveUP(D3DPT_TRIANGLELIST,
+										 0,
+										 vertices.size(),
+										 indices.size() / 3,
+										 indices.data(),
+										 D3DFMT_INDEX32,
+										 vertices.data(),
+										 sizeof(RageSpriteVertex));
+}
+
+void
 RageDisplay_D3D::DrawCompiledGeometryInternal(const RageCompiledGeometry* p,
 											  int iMeshIndex)
 {
