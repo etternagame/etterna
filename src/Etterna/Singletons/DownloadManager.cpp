@@ -125,19 +125,19 @@ static constexpr bool DONT_COMPRESS = false;
 
 std::mutex G_MTX_SCORE_UPLOAD;
 
-inline std::string
+inline static std::string
 APIROOT()
 {
 	return serverURL.Get() + std::string(API_ROOT);
 }
 
-inline std::string
+inline static std::string
 SEARCHROOT()
 {
 	return searchURL.Get();
 }
 
-size_t
+static size_t
 write_memory_buffer(void* contents, size_t size, size_t nmemb, void* userp)
 {
 	size_t realsize = size * nmemb;
@@ -165,7 +165,7 @@ curl_easy_setopt_log_err(CURL* handle, CURLoption option, T param)
 std::atomic<bool> QUIT_OTHER_THREADS_FLAG = false;
 RageSemaphore THREAD_EXIT_COUNT("DLMAN thread exit semaphore", 0);
 
-std::string
+static std::string
 ComputerIdentity()
 {
 	std::string computerName = "";
@@ -189,7 +189,7 @@ ComputerIdentity()
 	return computerName + ":_:" + userName;
 }
 
-inline void
+inline static void
 EmptyTempDLFileDir()
 {
 	std::vector<std::string> files;
@@ -201,7 +201,7 @@ EmptyTempDLFileDir()
 }
 
 #pragma region curl
-inline std::string
+inline static std::string
 useragent()
 {
 	static auto agent = fmt::format("Etterna/{} ({})",
@@ -210,7 +210,7 @@ useragent()
 	return agent;
 }
 
-inline CURL*
+inline static CURL*
 initBasicCURLHandle()
 {
 	CURL* curlHandle = curl_easy_init();
@@ -223,7 +223,7 @@ initBasicCURLHandle()
 	return curlHandle;
 }
 
-inline CURL*
+inline static CURL*
 initCURLHandle(bool withBearer, bool acceptJson, bool compressed)
 {
 	CURL* curlHandle = initBasicCURLHandle();
@@ -249,7 +249,7 @@ initCURLHandle(bool withBearer, bool acceptJson, bool compressed)
 }
 
 // Configurees a CURL handle so it writes it's output to a std::string
-inline void
+inline static void
 SetCURLResultsString(CURL* curlHandle, std::string* str)
 {
 	curl_easy_setopt_log_err(curlHandle, CURLOPT_WRITEDATA, str);
@@ -257,7 +257,7 @@ SetCURLResultsString(CURL* curlHandle, std::string* str)
 	  curlHandle, CURLOPT_WRITEFUNCTION, write_memory_buffer);
 }
 
-inline void
+inline static void
 SetCURLHeadersString(CURL* curlHandle, std::string* str)
 {
 	curl_easy_setopt_log_err(curlHandle, CURLOPT_HEADERDATA, str);
@@ -265,7 +265,7 @@ SetCURLHeadersString(CURL* curlHandle, std::string* str)
 	  curlHandle, CURLOPT_HEADERFUNCTION, write_memory_buffer);
 }
 
-inline void
+inline static void
 SetCURLURL(CURL* curlHandle, std::string url)
 {
 	if (!(starts_with(url, "https://") || starts_with(url, "http://")))
@@ -273,19 +273,19 @@ SetCURLURL(CURL* curlHandle, std::string url)
 	curl_easy_setopt_log_err(curlHandle, CURLOPT_URL, url.c_str());
 }
 
-inline void
+inline static void
 CURLAPIURL(CURL* curlHandle, std::string endpoint)
 {
 	SetCURLURL(curlHandle, APIROOT() + endpoint);
 }
 
-inline auto
+inline static auto
 CURLSEARCHURL(CURL* curlHandle, std::string endpoint)
 {
 	SetCURLURL(curlHandle, SEARCHROOT() + endpoint);
 }
 
-void
+static void
 CURLFormPostField(curl_httppost*& form,
 				  curl_httppost*& lastPtr,
 				  const char* field,
@@ -300,7 +300,7 @@ CURLFormPostField(curl_httppost*& form,
 				 CURLFORM_END);
 }
 
-inline void
+inline static void
 SetCURLFormPostField(curl_httppost*& form,
 					 curl_httppost*& lastPtr,
 					 char* field,
@@ -309,7 +309,7 @@ SetCURLFormPostField(curl_httppost*& form,
 	CURLFormPostField(form, lastPtr, field, value);
 }
 
-inline void
+inline static void
 SetCURLFormPostField(curl_httppost*& form,
 					 curl_httppost*& lastPtr,
 					 const char* field,
@@ -318,7 +318,7 @@ SetCURLFormPostField(curl_httppost*& form,
 	CURLFormPostField(form, lastPtr, field, value.c_str());
 }
 
-inline void
+inline static void
 SetCURLFormPostField(curl_httppost*& form,
 					 curl_httppost*& lastPtr,
 					 std::string field,
@@ -348,7 +348,7 @@ jsonObjectToString(Value& doc)
 	return buffer.GetString();
 }
 
-inline float
+inline static float
 getJsonFloat(Value& doc, const char* name)
 {
 	if (doc.HasMember(name)) {
@@ -366,7 +366,7 @@ getJsonFloat(Value& doc, const char* name)
 	return 0.F;
 }
 
-inline std::string
+inline static std::string
 getJsonString(Value& doc, const char* name)
 {
 	if (doc.HasMember(name)) {
@@ -385,7 +385,7 @@ getJsonString(Value& doc, const char* name)
 	return "";
 }
 
-inline int
+inline static int
 getJsonInt(Value& doc, const char* name)
 {
 	if (doc.HasMember(name)) {
@@ -403,7 +403,7 @@ getJsonInt(Value& doc, const char* name)
 	return 0;
 }
 
-inline int64_t
+inline static int64_t
 getJsonInt64(Value& doc, const char* name)
 {
 	if (doc.HasMember(name)) {
@@ -421,7 +421,7 @@ getJsonInt64(Value& doc, const char* name)
 	return 0;
 }
 
-inline bool
+inline static bool
 getJsonBool(Value& doc, const char* name)
 {
 	if (doc.HasMember(name)) {
@@ -439,7 +439,7 @@ getJsonBool(Value& doc, const char* name)
 	return false;
 }
 
-inline bool
+inline static bool
 parseJson(Document& d, HTTPRequest& req, const char* reqName)
 {
 	if (d.Parse(req.result.c_str()).HasParseError()) {
@@ -452,7 +452,7 @@ parseJson(Document& d, HTTPRequest& req, const char* reqName)
 	return false;
 }
 
-inline Value
+inline static Value
 stringToVal(const std::string& str,
 			Document::AllocatorType& allocator,
 			std::string defaultVal = "")
@@ -466,7 +466,7 @@ stringToVal(const std::string& str,
 	return v;
 }
 
-std::string
+static std::string
 UrlEncode(const std::string& str)
 {
 	char* escaped = curl_easy_escape(nullptr, str.data(), str.length());
@@ -475,7 +475,7 @@ UrlEncode(const std::string& str)
 	return ret;
 }
 
-inline std::string
+inline static std::string
 encodeDownloadUrl(const std::string& url)
 {
 	auto last_slash = url.find_last_of('/');
@@ -489,7 +489,7 @@ encodeDownloadUrl(const std::string& url)
 	return base_url + UrlEncode(unescaped_filename);
 }
 
-inline std::unordered_map<std::string, std::string>
+inline static std::unordered_map<std::string, std::string>
 extractHeaderMap(const std::string& headersStr)
 {
 	std::vector<std::string> lines{};
@@ -555,7 +555,7 @@ std::mutex G_MTX_HTTP_REQS;
 std::vector<CURL*> G_HTTP_REQS;
 std::mutex G_MTX_HTTP_RESULT_HANDLES;
 std::vector<std::pair<CURL*, RequestResult>> G_HTTP_RESULT_HANDLES;
-void
+static void
 AddHttpRequestHandle(CURL* handle)
 {
 	const std::lock_guard<std::mutex> lock(G_MTX_HTTP_REQS);
@@ -565,12 +565,13 @@ std::mutex G_MTX_PACK_REQS;
 std::vector<CURL*> G_PACK_REQS;
 std::mutex G_MTX_PACK_RESULT_HANDLES;
 std::vector<std::pair<CURL*, RequestResult>> G_PACK_RESULT_HANDLES;
-void
+static void
 AddPackDlRequestHandle(CURL* handle)
 {
 	const std::lock_guard<std::mutex> lock(G_MTX_PACK_REQS);
 	G_PACK_REQS.push_back(handle);
 }
+
 void
 DownloadManager::Init()
 {
@@ -1443,7 +1444,7 @@ DownloadManager::ShowEditorSite()
 	return Core::Platform::openWebsite(EDITOR_PAGE);
 }
 
-inline std::string
+inline static std::string
 FavoriteVectorToJSON(std::vector<std::string>& v)
 {
 
@@ -1808,7 +1809,7 @@ DownloadManager::GetFavoritesRequest(
 	  "Finished creating GetFavorites request for {} - {}", startstr, endstr);
 }
 
-void
+static void
 uploadFavoritesSequentially()
 {
 	Message msg("FavoriteUploadProgress");
@@ -1844,7 +1845,7 @@ uploadFavoritesSequentially()
 	}
 }
 
-void
+static void
 startSequentialFavoriteUpload()
 {
 	if (DLMAN->FavoriteUploadSequentialQueue.empty()) {
@@ -1934,7 +1935,7 @@ DownloadManager::RefreshFavorites(const DateTime start, const DateTime end)
 	GetFavoritesRequest(onSuccess, start, end);
 }
 
-inline Document
+inline static Document
 GoalToJSON(ScoreGoal* goal, Document::AllocatorType& allocator)
 {
 
@@ -1971,7 +1972,7 @@ GoalToJSON(ScoreGoal* goal, Document::AllocatorType& allocator)
 	return d;
 }
 
-inline std::string
+inline static std::string
 GoalVectorToJSON(std::vector<ScoreGoal*>& v)
 {
 
@@ -2474,7 +2475,7 @@ DownloadManager::GetGoalsRequest(
 	  "Finished creating GetGoals request for {} - {}", startstr, endstr);
 }
 
-void
+static void
 uploadGoalsSequentially()
 {
 	Message msg("GoalUploadProgress");
@@ -2509,7 +2510,7 @@ uploadGoalsSequentially()
 	}
 }
 
-void
+static void
 startSequentialGoalUpload()
 {
 	if (DLMAN->GoalUploadSequentialQueue.empty()) {
@@ -2685,7 +2686,7 @@ DownloadManager::RefreshGoals(const DateTime start, const DateTime end)
 	GetGoalsRequest(onSuccess, start, end);
 }
 
-inline std::string
+inline static std::string
 ChartlistToJSON(const Playlist& playlist)
 {
 
@@ -2710,7 +2711,7 @@ ChartlistToJSON(const Playlist& playlist)
 	return buffer.GetString();
 }
 
-inline std::string
+inline static std::string
 PlaylistToJSON(const Playlist& playlist)
 {
 
@@ -3395,7 +3396,7 @@ DownloadManager::ShouldUploadScores()
 		   GamePreferences::m_AutoPlay == PC_HUMAN;
 }
 
-inline OnlineScore
+inline static OnlineScore
 jsonToOnlineScore(Value& score, const std::string& chartkey)
 {
 	OnlineScore tmp;
@@ -3595,7 +3596,7 @@ jsonToOnlineScore(Value& score, const std::string& chartkey)
 	return tmp;
 }
 
-inline Document
+inline static Document
 ScoreToJSON(HighScore* hs,
 			bool includeReplayData,
 			Document::AllocatorType& allocator)
@@ -4000,7 +4001,7 @@ ScoreToJSON(HighScore* hs,
 	return d;
 }
 
-inline std::string
+inline static std::string
 ScoreVectorToJSON(std::vector<HighScore*>& v, bool includeReplayData)
 {
 
@@ -4444,7 +4445,7 @@ DownloadManager::UploadScoreWithReplayDataFromDisk(
 // into the callback which calls this function again
 // (So it is essentially kind of recursive, with the base case of an empty
 // deque)
-void
+static void
 uploadScoresSequentially()
 {
 	Message msg("UploadProgress");
@@ -4493,7 +4494,7 @@ uploadScoresSequentially()
 }
 
 // This starts the sequential uploading process if it has not already begun
-void
+static void
 startSequentialScoreUpload()
 {
 	if (DLMAN->ScoreUploadSequentialQueue.empty()) {
@@ -5684,7 +5685,7 @@ DownloadManager::RefreshPackList(const std::string& url)
 					 false);
 }
 
-inline std::string
+inline static std::string
 ApiSearchCriteriaToJSONBody(const ApiSearchCriteria& criteria)
 {
 	Document d;
@@ -5973,7 +5974,7 @@ DownloadManager::GetPackTagsRequest()
 				false);
 }
 
-DownloadablePack
+static DownloadablePack
 jsonToDownloadablePack(Value& pack)
 {
 	DownloadablePack packDl;
