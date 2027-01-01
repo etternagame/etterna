@@ -528,7 +528,7 @@ jobs:
           arch: ${{ matrix.cfg.arch }}
 
       - name: Generate CMake
-        run: mkdir main/build && cd main/build && cmake -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_TESTS=FALSE -DBUILD_EXAMPLES=FALSE ${{ (matrix.cfg.archstr == 'x86') && '-DWITH_VULKAN=OFF' || '' }} ..
+        run: mkdir main/build && cd main/build && cmake -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_TESTS=FALSE -DBUILD_EXAMPLES=FALSE ${{ (matrix.cfg.arch == 'x86') && '-DWITH_VULKAN=OFF' || '' }} ..
         env:
           DXSDK_DIR: "${{github.workspace}}/dxsdk/"
 
