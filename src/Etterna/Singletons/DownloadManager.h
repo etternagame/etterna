@@ -50,7 +50,7 @@ class Download
 	void Install();
 	void Update(float fDeltaSeconds);
 	void Failed();
-	std::string StartMessage()
+	std::string StartMessage() const
 	{
 		auto str = "Downloading: " + m_TempFileName;
 		if (str.length() > 64) {
@@ -58,7 +58,7 @@ class Download
 		}
 		return str;
 	};
-	std::string Status()
+	std::string Status() const
 	{
 		return m_TempFileName + "\n" + speed + " KB/s\n" + "Downloaded " +
 			   std::to_string((progress.downloaded.load() > 0
@@ -239,7 +239,7 @@ class DownloadablePackPagination
 	}
 
 	// get all the packs that are cached
-	std::vector<DownloadablePack*> getCache() { return results; }
+	std::vector<DownloadablePack*> getCache() const { return results; }
 
 	// move to n page and send packs to lua function
 	// possibly invoking a search request
@@ -259,7 +259,7 @@ class DownloadablePackPagination
 	}
 
 	// number of pages, so "1" has only a page "0"
-	int getTotalPages() {
+	int getTotalPages() const {
 		return static_cast<int>(ceilf(static_cast<float>(totalEntries) /
 									  static_cast<float>(key.perPage)));
 	}
@@ -274,11 +274,11 @@ class DownloadablePackPagination
 	std::set<int> finishedPageRequests{};
 
 	// return inclusive starting index of page
-	int currentPageStartIndex() {
+	int currentPageStartIndex() const {
 		return key.perPage * currentPage;
 	}
 
-	int getNextPageNbr() {
+	int getNextPageNbr() const {
 		if (key.perPage >= totalEntries) {
 			return 0;
 		}
@@ -288,7 +288,7 @@ class DownloadablePackPagination
 			return currentPage + 1;
 		}
 	}
-	int getPrevPageNbr() {
+	int getPrevPageNbr() const {
 		if (key.perPage >= totalEntries) {
 			return 0;
 		}
@@ -464,7 +464,7 @@ class OnlineScore
 	std::string countryCode;
 	OnlineHighScore hs;
 	void Push(lua_State* L) { hs.PushSelf(L); }
-	bool HasReplayData() { return hasReplay; }
+	bool HasReplayData() const { return hasReplay; }
 };
 
 class DownloadManager
@@ -488,9 +488,9 @@ class DownloadManager
 
 	/////
 	// State getters
-	bool LoggedIn();
-	bool ShouldUploadScores();
-	bool InGameplay() { return gameplay; }
+	bool LoggedIn() const;
+	bool ShouldUploadScores() const;
+	bool InGameplay() const { return gameplay; }
 
 	/////
 	// External Facing API Request Generators
@@ -630,26 +630,26 @@ class DownloadManager
 	void DownloadImage(const std::string& url,
 					   LuaReference& callback = EMPTY_REFERENCE);
 
-	bool OpenSitePage(const std::string& path);
-	bool OpenProjectPage(const std::string& path);
+	bool OpenSitePage(const std::string& path) const;
+	bool OpenProjectPage(const std::string& path) const;
 
-	bool ShowPackPage(int packid) {
+	bool ShowPackPage(int packid) const {
 		return OpenSitePage(fmt::format("/packs/{}", packid));
 	}
-	bool ShowUserPage(const std::string& username){
+	bool ShowUserPage(const std::string& username) const {
 		return OpenSitePage(fmt::format("/users/{}", username));
 	}
-	bool ShowScorePage(const std::string& username, int scoreid)
+	bool ShowScorePage(const std::string& username, int scoreid) const
 	{
 		return OpenSitePage(
 		  fmt::format("/users/{}/scores/{}", username, scoreid));
 	}
-	bool ShowBugReportSite();
-	bool ShowEditorSite();
-	bool ShowProjectReleases() {
+	bool ShowBugReportSite() const;
+	bool ShowEditorSite() const;
+	bool ShowProjectReleases() const {
 		return OpenProjectPage("/releases");
 	}
-	bool ShowProjectSite() {
+	bool ShowProjectSite() const {
 		return OpenProjectPage("");
 	}
 

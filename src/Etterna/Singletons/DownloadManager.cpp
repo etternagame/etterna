@@ -1178,7 +1178,7 @@ DownloadManager::Handle401And429Response(const std::string& endpoint,
 }
 
 bool
-DownloadManager::LoggedIn()
+DownloadManager::LoggedIn() const
 {
 	return !authToken.empty();
 }
@@ -1409,7 +1409,7 @@ DownloadManager::Logout()
 }
 
 bool
-DownloadManager::OpenSitePage(const std::string& path)
+DownloadManager::OpenSitePage(const std::string& path) const
 {
 	auto url = fmt::format("{}{}", UI_HOME_PAGE, path);
 	Locator::getLogger()->info("Opening Site Page :: {}", url);
@@ -1421,7 +1421,7 @@ DownloadManager::OpenSitePage(const std::string& path)
 }
 
 bool
-DownloadManager::OpenProjectPage(const std::string& path)
+DownloadManager::OpenProjectPage(const std::string& path) const
 {
 	auto url = fmt::format("{}{}", PROJECT_HOME_PAGE, path);
 	Locator::getLogger()->info("Opening Project Page :: {}", url);
@@ -1433,13 +1433,13 @@ DownloadManager::OpenProjectPage(const std::string& path)
 }
 
 bool
-DownloadManager::ShowBugReportSite()
+DownloadManager::ShowBugReportSite() const
 {
 	return Core::Platform::openWebsite(PROJECT_BUG_REPORTS);
 }
 
 bool
-DownloadManager::ShowEditorSite()
+DownloadManager::ShowEditorSite() const
 {
 	return Core::Platform::openWebsite(EDITOR_PAGE);
 }
@@ -3390,7 +3390,7 @@ DownloadManager::GetRankedChartkeysRequest(std::function<void(void)> callback,
 }
 
 bool
-DownloadManager::ShouldUploadScores()
+DownloadManager::ShouldUploadScores() const
 {
 	return LoggedIn() && automaticSync &&
 		   GamePreferences::m_AutoPlay == PC_HUMAN;
