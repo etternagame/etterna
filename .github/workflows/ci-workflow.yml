@@ -56,7 +56,7 @@ jobs:
       - name: Install apt packages
         run: sudo apt update && sudo apt install ${{ matrix.cfg.apt }} nasm ninja-build libglew-dev libxrandr-dev libxtst-dev libpulse-dev libasound-dev libogg-dev libvorbis-dev xorg-dev libcurl4-openssl-dev
       - name: Install OpenSSL 3.5
-        run: mkdir -p tmp/openssl && cd tmp/openssl && wget https://github.com/openssl/openssl/releases/download/openssl-3.5.1/openssl-3.5.1.tar.gz && tar -xf openssl-3.5.1.tar.gz && cd openssl-3.5.1 && ./Configure --prefix="${HOME}/toolchain" && make -j `nproc` && make test -j `nproc` && sudo make install
+        run: mkdir -p tmp/openssl && cd tmp/openssl && wget https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz && tar -xf openssl-3.5.10.tar.gz && cd openssl-3.5.10 && ./Configure --prefix="${HOME}/toolchain" && make -j `nproc` && sudo make install
       - name: Generate CMake
         run: mkdir main/build && cd main/build && cmake -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_TESTS=FALSE -DBUILD_EXAMPLES=FALSE -DOPENSSL_ROOT_DIR=~/toolchain/ -DCMAKE_CXX_FLAGS="-D_DEBUG" ${{ (matrix.cfg.archstr == 'aarch64' || matrix.cfg.cxx == 'g++-11') && '-DWITH_VULKAN=OFF' || '' }} ..
         env:
@@ -450,13 +450,14 @@ jobs:
         if: ${{ matrix.cfg.dist && github.event_name == 'release' && github.event.action == 'published' }}
         with:
           files: ${{github.workspace}}/main/build/*.dmg
-  windows: # Windows x64 (RIP x86) build matrix
+  windows:
     strategy:
       fail-fast: false # Don't cancel other matrix jobs if one fails
       matrix:
         cfg:
-        #- { name: i386, arch: x86,  ssl-dir: 'C:\Program Files (x86)\OpenSSL-Win32' }
+        - { name: i386, arch: x86,  ssl-dir: 'C:\Program Files (x86)\OpenSSL-Win32' }
         - { name: x64,  arch: x64,  ssl-dir: 'C:\Program Files\OpenSSL-Win64'}
+
 
     name: "Windows ${{matrix.cfg.name}}"
     runs-on: windows-2022
@@ -506,13 +507,16 @@ jobs:
         with:
           python-version: '3.12'
           
-      - name: Install chocolatey packages (x64)
-        if: ${{ matrix.cfg.arch == 'x64' }}
+      - name: Install chocolatey packages
         run: choco install ninja nsis curl -y
 
       - name: Install openSSL (x64)
         if: ${{ matrix.cfg.arch == 'x64' }}
-        run: msiexec /i https://slproweb.com/download/Win64OpenSSL-4_0_2.msi /quiet
+        run: msiexec /i https://slproweb.com/download/Win64OpenSSL-3_5_10.msi /quiet
+
+      - name: Install openSSL (x86)
+        if: ${{ matrix.cfg.arch == 'x86' }}
+        run: msiexec /i https://slproweb.com/download/Win32OpenSSL-3_5_10.msi /quiet
       
       #TODO: Also print Python install logs, more?
       - name: Print Install Failures (if present)
@@ -525,7 +529,7 @@ jobs:
           arch: ${{ matrix.cfg.arch }}
 
       - name: Generate CMake
-        run: mkdir main/build && cd main/build && cmake -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_TESTS=FALSE -DBUILD_EXAMPLES=FALSE ..
+        run: mkdir main/build && cd main/build && cmake -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_TESTS=FALSE -DBUILD_EXAMPLES=FALSE ${{ (matrix.cfg.arch == 'x86') && '-DWITH_VULKAN=OFF -DSUPPORT_DISCORD_SDK=OFF' || '' }} ..
         env:
           DXSDK_DIR: "${{github.workspace}}/dxsdk/"
 

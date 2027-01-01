@@ -19,6 +19,7 @@ set(BUILD_TESTING OFF CACHE BOOL "" FORCE)     # Disable curl testing
 set(CURL_USE_OPENSSL ON CACHE BOOL "" FORCE)  # Require OpenSSL
 set(CURL_USE_LIBPSL OFF CACHE BOOL "" FORCE)
 set(HTTP_ONLY OFF CACHE BOOL "" FORCE)
+set(CURL_DISABLE_LDAP ON CACHE BOOL "" FORCE) # enabling LDAP messes with OpenSSL linking. hack around that
 add_subdirectory(curl)
 
 ## SQLiteCpp

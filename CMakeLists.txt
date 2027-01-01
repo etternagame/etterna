@@ -82,9 +82,8 @@ target_include_directories(Etterna PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)      
 ## Package Includes
 ### OpenSSL is not used directly by our program, but we have to use OpenSSL first
 ### in order to statically link. Once find_package is run once, it's results are cached
-if (WIN32 OR APPLE)
-    set(OPENSSL_USE_STATIC_LIBS ON CACHE BOOL "" FORCE)
-endif()
+### note that this doesn't force use of static libraries, it's just a hint
+set(OPENSSL_USE_STATIC_LIBS ON CACHE BOOL "" FORCE)
 set(OPENSSL_MSVC_STATIC_RT ON CACHE BOOL "" FORCE)
 
 find_package(OpenSSL 3.5 REQUIRED)
