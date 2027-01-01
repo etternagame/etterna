@@ -1,7 +1,7 @@
 --- Mostly default lua function overrides
 -- @module 01_base
 
---- Override Lua's loadfile to use lua.ReadFile.
+--- Override (replace) Lua's loadfile to use lua.ReadFile.
 -- @string file
 -- @treturn string|nil chunk The file contents (Or nil if there was an error)
 -- @treturn string|nil error The error (Or nil if succesful)
@@ -30,7 +30,7 @@ function loadfile(file)
 	return chunk
 end
 
---- Override Lua's dofile to use our loadfile.
+--- Override (replace) Lua's dofile to use our loadfile.
 -- @tparam string file filename
 -- @treturn string|error
 function dofile(file)

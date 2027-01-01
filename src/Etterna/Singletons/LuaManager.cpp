@@ -663,6 +663,10 @@ LuaManager::LuaManager()
 	lua_pushnil(L); \
 	lua_setfield(L, -2, name); \
 
+#define nil_table_val(idx) \
+	lua_pushnil(L); \
+	lua_rawseti(L, -2, idx); \
+
 	// os.* access OS stuff or run commands
 	lua_getglobal(L, "os");
 	nil_field("execute");
@@ -693,8 +697,47 @@ LuaManager::LuaManager()
 	nil_field("loadlib");
 	nil_field("searchpath");
 	nil_field("seeall");
+	nil_field("cpath");
+
+	// remove c loading from package.loaders
+	lua_getfield(L, -1, "loaders");
+	nil_table_val(4);
+	nil_table_val(3);
 	lua_pop(L, 1);
+
+	// preload ffi with nothing
+	lua_getfield(L, -1, "loaded");
+	lua_pushnil(L);
+	lua_setfield(L, -2, "ffi");
+	lua_pop(L, 1);
+	lua_getfield(L, -1, "preload");
+	lua_pushinteger(L, 67);
+	lua_setfield(L, -2, "ffi");
+	lua_pop(L, 1);
+
+	lua_pop(L, 1);
+
+	// remove some debug.* functions
+	lua_getglobal(L, "debug");
+	nil_field("getupvalue");
+	nil_field("setupvalue");
+	nil_field("getlocal");
+	lua_pop(L, 1);
+
+#undef nil_table_val
 #undef nil_field
+
+#define nil_global(name) \
+	lua_pushnil(L); \
+	lua_setglobal(L, name); \
+
+	// global lib functions
+	nil_global("dofile");
+	nil_global("loadfile");
+	nil_global("ffi");
+
+#undef nil_global
+	
 
 	// Store the thread pool in a table on the stack, in the main thread.
 #define THREAD_POOL 1
