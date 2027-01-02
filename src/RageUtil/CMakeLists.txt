@@ -220,6 +220,9 @@ list(APPEND SMDATA_RAGE_SOUND_HPP "Sound/RageSoundReader_Vorbisfile.h")
 list(APPEND SMDATA_RAGE_SOUND_SRC "Sound/RageSoundReader_MP3.cpp")
 list(APPEND SMDATA_RAGE_SOUND_HPP "Sound/RageSoundReader_MP3.h")
 
+list(APPEND SMDATA_RAGE_SOUND_SRC "Sound/RageSoundReader_Opusfile.cpp")
+list(APPEND SMDATA_RAGE_SOUND_HPP "Sound/RageSoundReader_Opusfile.h")
+
 source_group("Rage\\\\Sound" FILES ${SMDATA_RAGE_SOUND_SRC} ${SMDATA_RAGE_SOUND_HPP})
 
 list(APPEND SMDATA_ALL_RAGE_SRC
